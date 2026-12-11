@@ -83,7 +83,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 <main id="main">
   <section class="card alarmcard" id="alarmCard">
     <h2>아침 알람 <small>평일</small></h2>
-    <div class="alrow"><span class="albig">7:45</span><span>7:50까지 ★3 · 7:55까지 ★2 · 8:00까지 ★1</span></div>
+    <div class="alrow"><span class="albig">7:45</span><span>7:50까지 알 3개 · 7:55까지 알 2개 · 8:00까지 알 1개</span></div>
     <div class="alrow">
       <button class="armbtn" id="armBtn">🔔 알람 켜두기</button>
       <button id="testBtn" style="background:#fff">미리 듣기</button>
@@ -352,7 +352,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 <div class="ov ring" id="ringOv" role="dialog" aria-label="아침 알람">
   <div style="font:400 22px Jua,sans-serif">좋은 아침!</div>
   <h1 id="ringClock">7:45</h1>
-  <div class="msg" id="ringMsg">지금 오면 별이 3개!</div>
+  <div class="msg" id="ringMsg">지금 오면 알 3개!</div>
   <div class="kb" id="ringKids"></div>
   <button class="stopbtn" id="stopBtn">오늘 알람 끄기 (부모용)</button>
 </div>
@@ -622,6 +622,7 @@ $('evDate').value=ymd(new Date());
 /* ---------- 아침 알람 ---------- */
 const CALL=window.FD.call;
 const KR=['','한','두','세'];
+const miniEgg='<svg viewBox="0 0 100 100" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.16em"><path d="M50 6C71 6 86 40 86 60C86 81 70 94 50 94C30 94 14 81 14 60C14 40 29 6 50 6Z" fill="#fff6e0" stroke="#2b2433" stroke-width="6"/><circle cx="38" cy="48" r="8" fill="#ffb238"/><circle cx="63" cy="66" r="9" fill="#ffb238"/></svg>';
 let localAlarm={},armed=false,armedAt=0,ringing=false,alarmDay='',alarmDoc={},alarmUnsub=null,lastPhase=null,lastSpeak=0,ringKey='',stopArm=false,alarmSave=Promise.resolve();
 const startOf=d=>{const s=new Date(d);s.setHours(7,45,0,0);return s};
 const phaseOf=d=>{const m=d.getHours()*60+d.getMinutes();return m<470?3:m<475?2:m<480?1:0};
@@ -658,11 +659,11 @@ function stopRing(){ringing=false;stopMusic();setTimeout(()=>{if(!ringing)$('rin
 function renderRing(){
   if(!$('ringOv').classList.contains('show'))return;const now=new Date(),p=phaseOf(now);
   $('ringClock').textContent=now.getHours()+':'+pad(now.getMinutes());
-  $('ringMsg').textContent=!remaining().length?'둘 다 왔다! 오늘도 잘했어~':p?'지금 오면 별 '+'★'.repeat(p)+'!':'유치원 갈 시간이야!';
+  $('ringMsg').innerHTML=!remaining().length?'둘 다 왔다! 오늘도 잘했어~':p?`지금 오면 알 ${p}개! ${miniEgg.repeat(p)}`:'유치원 갈 시간이야!';
   const key=KIDS.map(k=>k.id+':'+(alarmDoc[k.id]?alarmDoc[k.id].s:'-')).join('|')+'|'+stickers('k1').length+'|'+stickers('k2').length;
   if(key===ringKey)return;ringKey=key;
   $('ringKids').innerHTML=KIDS.map(k=>{const r=alarmDoc[k.id];const all=stickers(k.id),ls=all[all.length-1];const mon=ls?drawS(ls):MON.draw(k.id==='k1'?0:1,{});
-    return r?`<button class="kbtn done" disabled><div class="mon">${mon}</div>${k.name}<small>${r.s?'★'.repeat(r.s)+' 받았어!':'왔구나!'}</small></button>`
+    return r?`<button class="kbtn done" disabled><div class="mon">${mon}</div>${k.name}<small>${r.s?`알 ${r.s}개 받았어! ${miniEgg.repeat(r.s)}`:'왔구나!'}</small></button>`
     :`<button class="kbtn" data-press="${k.id}" style="color:${k.color}"><div class="mon">${mon}</div>${k.name}<small style="color:#2b2433">여기 눌러!</small></button>`}).join('');
 }
 function pressKid(id){
@@ -670,7 +671,7 @@ function pressKid(id){
   localAlarm[id]={t:Date.now(),s};alarmDoc={...alarmDoc,...localAlarm};const body={...alarmDoc},day=alarmDay;renderRing();
   if(db)alarmSave=alarmSave.then(()=>db.doc('alarm/'+day).set(body)).catch(fail);
   if(s)addStar(id,s);
-  const rest=remaining();let line=s?`${CALL[id].sub} 별 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
+  const rest=remaining();let line=s?`${CALL[id].sub} 알 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
   line+=rest.length?` ${rest.map(r=>CALL[r.id].also).join(', ')}도 빨리 와~`:' 둘 다 왔다! 오늘도 잘했어~';
   speak(line);lastPhase=phaseOf(new Date());
   if(!rest.length)stopRing();
