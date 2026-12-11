@@ -75,6 +75,10 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .armbtn{background:#1d2733;color:#fff;font-weight:700;flex:1 1 180px}
 .armbtn.on{background:#3bb273}
 .albig{font:400 44px/1 Jua,sans-serif}
+.songs{background:rgba(255,255,255,.55);border-radius:16px;padding:12px}
+.songs .list li{background:rgba(255,255,255,.8)}
+.songs .tag2{font-size:12px;background:#3bb273;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
+
 </style>
 <main id="main">
   <section class="card alarmcard" id="alarmCard">
@@ -83,6 +87,12 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="alrow">
       <button class="armbtn" id="armBtn">🔔 알람 켜두기</button>
       <button id="testBtn" style="background:#fff">미리 듣기</button>
+    </div>
+    <div class="songs">
+      <b style="font:400 20px Jua,sans-serif">알람 노래</b>
+      <ul class="list" id="songList" style="margin-top:6px"></ul>
+      <label class="up" style="background:#1d2733;margin-top:8px">🎵 노래 올리기<input type="file" id="songFile" accept="audio/*,.mp3,.m4a" multiple hidden></label>
+      <p class="muted" id="songMsg" style="margin:6px 0 0;color:#5a4a3a"></p>
     </div>
     <p id="alStat" style="margin:0;font-size:14px">거실 아이패드에서 자기 전에 한 번 눌러두세요. 화면은 켜둔 채로 두셔야 해요.</p>
   </section>
@@ -634,13 +644,15 @@ const BASS=[48,53,48,43,48,53,43,48];
 const hz=n=>440*Math.pow(2,(n-69)/12);
 function ensureAudio(){try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();mGain=actx.createGain();mGain.gain.value=.5;mGain.connect(actx.destination)}if(actx.state!=='running')actx.resume();return true}catch(e){return false}}
 function note(n,t,dur,type,vol){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=hz(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+dur+.05)}
-function startMusic(){if(!ensureAudio()||musicOn)return;musicOn=true;step=0;nextT=actx.currentTime+.1;const E=60/138/2;
+function startMusic(){if(!ensureAudio()||musicOn)return;musicOn=true;
+  if(songs.length)playSong().then(ok=>{if(!ok&&musicOn)startSynth()});else startSynth()}
+function startSynth(){step=0;nextT=actx.currentTime+.1;const E=60/138/2;clearInterval(seqT);
   seqT=setInterval(()=>{while(nextT<actx.currentTime+.35){const i=step%32;if(MEL[i]){note(MEL[i],nextT,E*1.6,'triangle',.5);note(MEL[i]+12,nextT,E*.6,'sine',.08)}if(i%4===0)note(BASS[(i/4)%8],nextT,E*3,'square',.07);if(i%2===0)note(96,nextT,.04,'sine',.03);nextT+=E;step++}},90)}
-function stopMusic(){musicOn=false;clearInterval(seqT)}
+function stopMusic(){musicOn=false;clearInterval(seqT);if(songSrc){try{songSrc.stop()}catch(e){}songSrc=null}if(prevT){clearTimeout(prevT);prevT=null}}
 function duck(on){if(actx&&mGain)mGain.gain.setTargetAtTime(on?.1:.5,actx.currentTime,.12)}
 
 function phaseLine(p){const calls=remaining().map(k=>CALL[k.id].call).join(', ');
-  return p===3?`${calls}, 일어나자~ 지금 오면 별이 세 개야!`:p===0?`${calls}, 얼른 와서 날 눌러줘~ 유치원 갈 시간이야~`:`${calls}, 지금 오면 별이 ${KR[p]} 개야!`}
+  return `${calls}, 일어날 시간이야~ 유치원 가자~ 일어나서 준비하자!`}
 function startRing(){ringing=true;lastPhase=null;ringKey='';$('ringOv').classList.add('show');startMusic()}
 function stopRing(){ringing=false;stopMusic();setTimeout(()=>{if(!ringing)$('ringOv').classList.remove('show')},6000)}
 function renderRing(){
@@ -667,7 +679,7 @@ function nextAlarmText(){const n=new Date();for(let i=0;i<8;i++){const d=new Dat
 function armUI(){const b=$('armBtn');b.classList.toggle('on',armed);b.textContent=armed?'✅ 알람 켜짐 (누르면 끄기)':'🔔 알람 켜두기';
   $('alStat').textContent=armed?`다음 알람: ${nextAlarmText()} · 이 화면을 켜둔 채로 두세요. 새로고침하면 다시 켜야 해요.`:'거실 아이패드에서 자기 전에 한 번 눌러두세요. 화면은 켜둔 채로 두셔야 해요.'}
 $('armBtn').onclick=()=>{armed=!armed;if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요. 아침에 깨워줄게요.')}else{if(ringing)stopRing();try{speechSynthesis.cancel()}catch(e){}}armUI()};
-$('testBtn').onclick=()=>{ensureAudio();startMusic();const save=alarmDoc;alarmDoc={};const line=phaseLine(3);alarmDoc=save;speak(line);toast('<span>🔊 미리 듣기 중이에요 (8초)</span>');setTimeout(()=>{if(!ringing)stopMusic()},8000)};
+$('testBtn').onclick=()=>{ensureAudio();startMusic();const save=alarmDoc;alarmDoc={};const line=phaseLine(3);alarmDoc=save;speak(line);toast(`<span>🔊 미리 듣기 중이에요 (12초)${songs.length?' · '+esc(songFor(nextRingDate()).name):''}</span>`);setTimeout(()=>{if(!ringing)stopMusic()},12000)};
 $('stopBtn').onclick=()=>{if(!stopArm){stopArm=true;$('stopBtn').textContent='한 번 더 누르면 오늘 알람을 꺼요';setTimeout(()=>{stopArm=false;$('stopBtn').textContent='오늘 알람 끄기 (부모용)'},3000);return}
   stopArm=false;$('stopBtn').textContent='오늘 알람 끄기 (부모용)';localAlarm.off=true;alarmDoc={...alarmDoc,...localAlarm};const body={...alarmDoc},day=alarmDay;if(db)alarmSave=alarmSave.then(()=>db.doc('alarm/'+day).set(body)).catch(fail);
   try{speechSynthesis.cancel()}catch(e){}ringing=false;stopMusic();$('ringOv').classList.remove('show')};
@@ -771,6 +783,51 @@ function startLedger(){
   setInterval(()=>{runFixed();if(lgOff===0)renderLedger()},3600e3);
 }
 
+/* ---------- 알람 노래 (아이패드 안에만 저장) ---------- */
+let songs=[],songSrc=null,songBuf={id:null,buf:null},prevT=null;
+let sdb=null;
+function songStore(){if(sdb)return sdb;sdb=new Promise((ok,no)=>{const r=indexedDB.open('fd-songs',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return sdb}
+async function sdo(mode,fn){const d=await songStore();return new Promise((ok,no)=>{const tx=d.transaction('s',mode),st=tx.objectStore('s');const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})}
+const dayNo=d=>Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5+.5);
+const sortedSongs=()=>songs.slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+function songFor(d){const l=sortedSongs();return l.length?l[dayNo(d)%l.length]:null}
+function nextRingDate(){const n=new Date();for(let i=0;i<8;i++){const d=new Date(n);d.setDate(n.getDate()+i);const s=startOf(d);if(d.getDay()>=1&&d.getDay()<=5&&(s>n||(i===0&&ringing)))return d}return n}
+async function bufferOf(id){if(songBuf.id===id&&songBuf.buf)return songBuf.buf;const blob=await sdo('readonly',s=>s.get(id));if(!blob)throw new Error('노래 파일이 없어요');
+  const ab=await blob.arrayBuffer();const buf=await actx.decodeAudioData(ab);songBuf={id,buf};return buf}
+async function playSong(song,maxSec){
+  song=song||songFor(new Date());if(!song)return false;
+  try{const buf=await bufferOf(song._id);if(!musicOn)return true;
+    if(songSrc){try{songSrc.stop()}catch(e){}}
+    songSrc=actx.createBufferSource();songSrc.buffer=buf;songSrc.loop=true;songSrc.connect(mGain);songSrc.start();return true}
+  catch(e){$('songMsg').textContent='노래를 재생하지 못해서 기본 멜로디로 울려요';return false}}
+function renderSongs(){
+  const l=sortedSongs(),next=songFor(nextRingDate());
+  $('songList').innerHTML=l.length?l.map(s=>`<li><span class="t">${esc(s.name)}${next&&next._id===s._id?'<span class="tag2">다음 알람</span>':''}</span><button class="x" data-songplay="${esc(s._id)}" aria-label="미리 듣기" style="font-size:16px">▶</button><button class="x" data-songdel="${esc(s._id)}" aria-label="삭제">×</button></li>`).join('')
+    :'<li class="empty">올린 노래가 없어요. 지금은 기본 멜로디로 울려요.</li>';
+}
+$('songFile').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||!db)return;
+  for(const f of files){
+    if(f.size>40*1024*1024){$('songMsg').textContent=`${f.name}: 파일이 너무 커요 (40MB까지)`;continue}
+    $('songMsg').textContent=`올리는 중… ${f.name}`;
+    try{const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await sdo('readwrite',s=>s.put(f,id));
+      await db.doc('songs/'+id).set({name:f.name.replace(/\.[^.]+$/,''),ts:Date.now()});
+      $('songMsg').textContent='노래를 올렸어요. 날마다 번갈아 나와요.'}
+    catch(err){$('songMsg').textContent='노래를 저장하지 못했어요. 아이패드 저장 공간을 확인해 주세요.'}}
+});
+let songDelArm=null;
+$('songList').addEventListener('click',async e=>{
+  const pl=e.target.closest('[data-songplay]');
+  if(pl){const s=songs.find(x=>x._id===pl.dataset.songplay);if(!s)return;ensureAudio();if(ringing)return;
+    if(musicOn){stopMusic();return}
+    musicOn=true;$('songMsg').textContent='미리 듣는 중… (15초, ▶ 한 번 더 누르면 멈춰요)';
+    const ok=await playSong(s);if(!ok){musicOn=false;return}prevT=setTimeout(()=>{if(!ringing)stopMusic();$('songMsg').textContent=''},15000);return}
+  const dl=e.target.closest('[data-songdel]');
+  if(dl){const id=dl.dataset.songdel;if(songDelArm!==id){songDelArm=id;dl.textContent='?';$('songMsg').textContent='× 를 한 번 더 누르면 지워져요';setTimeout(()=>{if(songDelArm===id){songDelArm=null;renderSongs();$('songMsg').textContent=''}},3000);return}
+    songDelArm=null;try{await db.doc('songs/'+id).delete();await sdo('readwrite',s=>s.delete(id));if(songBuf.id===id)songBuf={id:null,buf:null};$('songMsg').textContent='노래를 지웠어요'}catch(err){fail(err)}}
+});
+
 function fail(e){if(e&&e.code==='invalid_argument')$('status').textContent='수정 권한이 없어서 저장되지 않았어요';else if(e&&e.code==='quota_exceeded')$('status').textContent='저장 공간이 가득 찼어요. 오래된 항목을 지워주세요';else $('status').textContent='연결이 잠시 불안정해요. 다시 시도해 주세요';}
 const rows=snap=>snap.docs.map(d=>({...d.data(),_id:d.id}));
 
@@ -788,7 +845,7 @@ const loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 �
   db.collection('shop').onSnapshot(s=>{shop=rows(s);renderShop();ok(s)},fail);
   db.collection('ddays').onSnapshot(s=>{ddays=rows(s);renderDdays();ok(s)},fail);
   db.collection('photos').onSnapshot(s=>{photos=rows(s);renderPhotos();ok(s)},fail);
-  watchMeal();alarmDay=alarmDay||ymd(new Date());subscribeAlarm(alarmDay);startLedger();
+  watchMeal();alarmDay=alarmDay||ymd(new Date());subscribeAlarm(alarmDay);startLedger();db.collection('songs').onSnapshot(s=>{songs=rows(s);renderSongs()},fail);
   setInterval(()=>{$('today').textContent=fmtDay(new Date());renderDdays();renderEvents()},600000);
 })();
 }
