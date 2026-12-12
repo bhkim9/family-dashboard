@@ -27,6 +27,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
 .muted{color:var(--sub);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.poke-info{margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--ec,#8bcf8b) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ec,#8bcf8b) 35%,transparent)}
+.poke-info .pi-line{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.poke-info .pi-type{display:inline-block;padding:3px 9px;border-radius:99px;background:#526a86;color:white;font-size:12px;font-weight:700}
+.poke-info .pi-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}.poke-info .pi-stat{font-size:12px}.poke-info .pi-track{height:7px;border-radius:99px;background:var(--line,#ddd);overflow:hidden;margin-top:3px}.poke-info .pi-track i{display:block;height:100%;background:var(--ec,#8bcf8b);border-radius:99px}.poke-info .pi-desc{font-size:13px;line-height:1.55;margin:8px 0}.poke-info .pi-muted{font-size:12px;color:var(--muted,#777)}
+
 </style>
 </head>
 <body>
@@ -790,7 +795,32 @@ function cardHtml(m,c,shinyOnly){const mm=MON.list[m],ev=c>=3&&mm.evo!==m+1;
   return `<div class="mcard" style="--ec:${mm.ec}"><div class="mhead"><span>No.${String(m+1).padStart(3,'0')}</span><span>${mm.g==='r'?'★ 레어':'일반'}</span></div>
   <div class="mforms"><div>${MON.draw(m,{})}<small>${esc(mm.n)}</small></div>${ev?`<div class="arrow">→</div><div>${MON.draw(m,{evo:1})}<small>${esc(mm.n2)}</small></div>`:''}</div>
   <div class="mbody"><b>${esc(ev?mm.n2:mm.n)}</b><span class="tag" style="background:${mm.ec}">${esc(mm.e)} 속성</span>
-  <p>${esc(mm.d)}</p><p class="muted">${c?`${c}마리 모음 · ${ev?'진화 완료!':`진화까지 ${3-c}마리`}`:''}${shinyOnly?' · ✨ 반짝이도 있어요':''}</p></div></div>`}
+  <p>${esc(mm.d)}</p><p class="muted">${c?`${c}마리 모음 · ${ev?'진화 완료!':`진화까지 ${3-c}마리`}`:''}${shinyOnly?' · ✨ 반짝이도 있어요':''}</p></div><div class="poke-info" data-poke-info data-poke-id="${ev?mm.evo:m+1}"><span class="pi-muted">포켓몬 정보를 불러오는 중이에요…</span></div></div>`}
+// 포켓몬 상세 데이터: PokéAPI에서 최초 1회 불러와 브라우저에 캐시합니다.
+const POKE_TYPE_KO={normal:'노말',fire:'불꽃',water:'물',electric:'전기',grass:'풀',ice:'얼음',fighting:'격투',poison:'독',ground:'땅',flying:'비행',psychic:'에스퍼',bug:'벌레',rock:'바위',ghost:'고스트',dragon:'드래곤',dark:'악',steel:'강철',fairy:'페어리'};
+const POKE_STAT_KO={'hp':'HP','attack':'공격','defense':'방어','special-attack':'특수공격','special-defense':'특수방어','speed':'스피드'};
+const POKE_CACHE='fd:pokemon-detail-cache-v1';
+function pokeCacheRead(){try{return JSON.parse(localStorage.getItem(POKE_CACHE)||'{}')}catch(_){return {}}}
+function pokeCacheWrite(id,data){const c=pokeCacheRead();c[id]=data;try{localStorage.setItem(POKE_CACHE,JSON.stringify(c))}catch(_){}}
+async function fetchPokeInfo(id){
+  const cached=pokeCacheRead()[id];if(cached)return cached;
+  const [pr,sr]=await Promise.all([fetch(`https://pokeapi.co/api/v2/pokemon/${id}/`),fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}/`)]);
+  if(!pr.ok||!sr.ok)throw new Error('API 응답 오류');const [p,sp]=await Promise.all([pr.json(),sr.json()]);
+  const koName=a=>(a||[]).find(x=>x.language&&x.language.name==='ko')?.name;
+  const types=p.types.sort((a,b)=>a.slot-b.slot).map(x=>POKE_TYPE_KO[x.type.name]||x.type.name);
+  const genus=(sp.genera||[]).find(x=>x.language?.name==='ko')?.genus||'포켓몬';
+  const flavor=(sp.flavor_text_entries||[]).find(x=>x.language?.name==='ko')?.flavor_text||'이 포켓몬에 대한 도감 설명이 준비되어 있지 않아요.';
+  const abilities=await Promise.all(p.abilities.map(async a=>{try{const r=await fetch(a.ability.url);const d=await r.json();return koName(d.names)||a.ability.name+(a.is_hidden?' (숨겨진 특성)':'')}catch(_){return a.ability.name}}));
+  const data={id,types,genus,flavor:flavor.replace(/[\n\f]/g,' ').replace(/\s+/g,' ').trim(),height:(p.height/10).toFixed(1),weight:(p.weight/10).toFixed(1),abilities,stats:p.stats.map(x=>({name:POKE_STAT_KO[x.stat.name]||x.stat.name,value:x.base_stat}))};
+  pokeCacheWrite(id,data);return data;
+}
+async function loadPokeInfo(host){if(!host)return;const id=Number(host.dataset.pokeId);if(!id)return;
+  try{const d=await fetchPokeInfo(id);if(!host.isConnected)return;
+    host.innerHTML=`<div class="pi-line">${d.types.map(t=>`<span class="pi-type">${esc(t)} 타입</span>`).join('')}</div><b>${esc(d.genus)}</b><p class="pi-desc">${esc(d.flavor)}</p><div class="pi-line pi-muted"><span>키 ${d.height}m</span><span>몸무게 ${d.weight}kg</span></div><div class="pi-desc"><b>특성</b> · ${d.abilities.map(esc).join(', ')}</div><b>기본 능력치</b><div class="pi-grid">${d.stats.map(x=>`<div class="pi-stat">${esc(x.name)} <b>${x.value}</b><div class="pi-track"><i style="width:${Math.min(100,x.value/180*100)}%"></i></div></div>`).join('')}</div><div class="pi-muted">정보 출처: PokéAPI · 전국도감 No.${String(id).padStart(3,'0')}</div>`;
+  }catch(err){if(host.isConnected)host.innerHTML='<span class="pi-muted">상세 정보를 가져오지 못했어요. 인터넷 연결을 확인하고 다시 열어주세요.</span>'}
+}
+function loadVisiblePokeInfo(root){const host=root?.querySelector('[data-poke-info]');if(host)loadPokeInfo(host)}
+
 function renderBook(){
   const k=KIDS.find(x=>x.id===bookKid);if(!k)return;const all=stickers(bookKid),P=all.length,start=bookNo*BOOK,maxNo=Math.floor(Math.max(0,P-1)/BOOK);
   if(bookNo>maxNo)bookNo=maxNo;
@@ -801,7 +831,7 @@ function renderBook(){
   let h='';for(let i=0;i<BOOK;i++){const idx=start+i,s=all[idx];h+=s?`<button class="slot f r-${s.r}${idx===P-1?' new':''}" data-slot="${idx}" aria-label="${esc(s.e?MON.list[s.m].n2:MON.list[s.m].n)}">${drawS(s)}</button>`:`<div class="slot">${i+1}</div>`}
   $('bookGrid').innerHTML=h;
   const d=$('bookDetail');const s=all[bookSel];
-  if(s){const dx=dexOf(bookKid)[s.m]||{n:0};d.hidden=false;d.innerHTML=(s.r!=='n'?`<div class="rbadge sm">${RNAME[s.r]}</div>`:'')+cardHtml(s.m,dx.n,dx.shiny)}else d.hidden=true;
+  if(s){const dx=dexOf(bookKid)[s.m]||{n:0};d.hidden=false;d.innerHTML=(s.r!=='n'?`<div class="rbadge sm">${RNAME[s.r]}</div>`:'')+cardHtml(s.m,dx.n,dx.shiny);loadVisiblePokeInfo(d)}else d.hidden=true;
 }
 $('bookClose').onclick=()=>{$('bookOv').classList.remove('show');bookKid=null};
 $('bookOv').addEventListener('click',e=>{if(e.target===$('bookOv')){$('bookOv').classList.remove('show');bookKid=null}});
@@ -817,7 +847,7 @@ function renderDex(){
   $('dexTitle').textContent=`${k.name}의 포켓몬 도감`;$('dexSub').textContent=`${have} / ${MON.count}마리 발견 · 진화 ${evo}마리`;
   $('dexGrid').innerHTML=MON.list.map(m=>{const x=dx[m.i];return x?`<button class="dslot${m.g==='r'?' rr':''}" data-dex-i="${m.i}"><span class="no">${m.i+1}</span>${MON.draw(m.i,{evo:x.n>=3&&m.evo!==m.i+1})}${x.shiny?'<span class="sh">✨</span>':''}<span class="nm">${esc(x.n>=3&&m.evo!==m.i+1?m.n2:m.n)}</span></button>`
     :`<div class="dslot sil"><span class="no">${m.i+1}</span>${MON.draw(m.i,{})}<span class="nm">???</span></div>`}).join('');
-  const d=$('dexDetail');if(dexSel>=0&&dx[dexSel]){d.hidden=false;d.innerHTML=cardHtml(dexSel,dx[dexSel].n,dx[dexSel].shiny)}else d.hidden=true;
+  const d=$('dexDetail');if(dexSel>=0&&dx[dexSel]){d.hidden=false;d.innerHTML=cardHtml(dexSel,dx[dexSel].n,dx[dexSel].shiny);loadVisiblePokeInfo(d)}else d.hidden=true;
 }
 $('dexClose').onclick=()=>{$('dexOv').classList.remove('show');dexKid=null};
 $('dexOv').addEventListener('click',e=>{if(e.target===$('dexOv')){$('dexOv').classList.remove('show');dexKid=null;return}const b=e.target.closest('[data-dex-i]');if(b){dexSel=Number(b.dataset.dexI);renderDex();$('dexDetail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
