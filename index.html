@@ -500,6 +500,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .slot.f{border:2px solid var(--line);background:var(--card)}
 .slot.new{border-color:var(--tom);animation:pop .6s}
 .slot svg{width:100%;height:100%}
+.slot.f{position:relative;padding-bottom:19px}
+.sticker-types{position:absolute;left:1px;right:1px;bottom:3px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
+.sticker-types .type-chip{font-size:8px;padding:1px 4px;line-height:1.2}
 .detail{margin-top:12px}
 .detail svg{width:120px;height:120px}
 .detail b{font:400 28px Jua,sans-serif;display:block}
@@ -659,7 +662,7 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .dsnack{font-size:13px;color:var(--sub);margin-top:6px}
 #dashSetList button:disabled{opacity:.25}
 </style>
-<script src="pokemon.js?v=2026.12.13-1"></script>
+<script src="pokemon.js?v=2026.12.13-types2"></script>
 <script src="mascots.js?v=2026.12.12-7"></script>
 
 <script>
@@ -800,7 +803,7 @@ function renderBook(){
   const got=Math.min(BOOK,Math.max(0,P-start));
   $('bookSub').textContent=got>=BOOK?'완성! 🎁':`${got}칸 모았어요 · ${BOOK-got}칸 남았어요`;
   $('bookPrev').disabled=bookNo<=0;$('bookNext').disabled=bookNo>=maxNo;
-  let h='';for(let i=0;i<BOOK;i++){const idx=start+i,s=all[idx];h+=s?`<button class="slot f r-${s.r}${idx===P-1?' new':''}" data-slot="${idx}" aria-label="${esc(s.e?MON.list[s.m].n2:MON.list[s.m].n)}">${drawS(s)}</button>`:`<div class="slot">${i+1}</div>`}
+  let h='';for(let i=0;i<BOOK;i++){const idx=start+i,s=all[idx];if(s){const pm=MON.list[s.m]||{},ts=(pm.types||[]).map(t=>`<span class="type-chip" style="background:${MON.typeColors?.[t]||'#888'}">${esc(t)}</span>`).join('');h+=`<button class="slot f r-${s.r}${idx===P-1?' new':''}" data-slot="${idx}" aria-label="${esc(s.e?pm.n2:pm.n)} · ${(pm.types||[]).join(' · ')}">${drawS(s)}<span class="sticker-types">${ts}</span></button>`}else h+=`<div class="slot">${i+1}</div>`}
   $('bookGrid').innerHTML=h;
   const d=$('bookDetail');const s=all[bookSel];
   if(s){const dx=dexOf(bookKid)[s.m]||{n:0};d.hidden=false;d.innerHTML=(s.r!=='n'?`<div class="rbadge sm">${RNAME[s.r]}</div>`:'')+cardHtml(s.m,dx.n,dx.shiny)}else d.hidden=true;
