@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script src="local-store.js"></script>
+<script>window.FD_VER="2026.12.12-3";window.FD_VER_TXT="12월 12일 낮 업데이트";</script>
+<script src="local-store.js?v=2026.12.12-3"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="우리 가족">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +43,9 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 .wxrow .g1{background:#2f7de1;color:#fff}.wxrow .g2{background:#3bb273;color:#fff}.wxrow .g3{background:#f29a2e;color:#fff}.wxrow .g4{background:#e5484d;color:#fff}
 .wxtips{display:flex;flex-wrap:wrap;gap:6px}.wxtips span{background:var(--star);color:#1d2733;border-radius:12px;padding:4px 10px;font:400 17px Jua,sans-serif}
 [hidden]{display:none!important}
+.verbox{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.newver{position:sticky;top:0;z-index:30;background:#3bb273;color:#fff;font:400 20px Jua,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px}
+.newver button{background:#fff;color:#1d2733;font:400 18px Jua,sans-serif;min-height:40px}
 .wxpick{background:var(--bg);color:var(--ink);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .wxres{display:flex;flex-direction:column;gap:6px}.wxres button{text-align:left;background:var(--soft);display:flex;justify-content:space-between;gap:8px;align-items:center}.wxres small{color:var(--sub)}.wxres span{font-size:14px;color:var(--sub)}
 .wxfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;opacity:.9}.wxfoot button{min-height:40px;background:#fff;color:#1d2733;font-weight:700}
@@ -114,6 +118,7 @@ body:not([data-tab=am]) .dd{display:none}
   <div class="dd" id="ddays" aria-label="D-day"></div>
   <div class="status" id="status">불러오는 중…</div>
 </header>
+<div class="newver" id="newVer" hidden>✨ 새 버전이 있어요 <button id="newVerBtn">새로고침</button></div>
 <nav class="tabs" id="tabs" aria-label="화면 고르기"><button data-t="am">☀️ 아침</button><button data-t="kids">🥚 아이들</button><button data-t="home">🏠 우리집</button><button data-t="money">💰 가계부</button><button data-t="set">⚙️ 설정</button></nav>
 
 <style>
@@ -361,6 +366,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
   <section class="card wide" id="setCard" data-tab="set">
     <h2>설정 · 백업</h2>
     <div class="row"><button id="setWx">날씨 지역 바꾸기</button></div>
+    <div class="verbox"><div><b>현재 버전</b> <span id="verNow"></span></div><div class="muted" id="verMsg">새 버전을 확인하는 중…</div>
+      <div class="row"><button id="verCheck">업데이트 확인</button><button id="verReload">지금 새로고침</button></div></div>
     <p class="muted" style="margin:0">모든 내용은 이 아이패드 안에만 저장돼요. 사파리 기록을 지우기 전이나 가끔 한 번씩 백업 코드를 만들어 카톡 나와의 채팅 같은 곳에 보관해 두세요. (사진은 백업에 포함되지 않아요)</p>
     <div class="row"><button id="editSet">가족 정보 고치기</button><button id="mkBackup">백업 코드 만들기</button><button id="copyBackup" hidden>코드 복사</button></div>
     <textarea id="backupOut" readonly hidden style="width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);padding:10px;font:13px monospace;background:var(--soft);color:var(--ink)"></textarea>
@@ -471,8 +478,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 </div>
 <div class="ov eggov" id="eggOv" role="dialog" aria-label="알 깨기"><div class="eggbox" id="eggBox"></div></div>
 <div class="toast" id="toast"></div>
-<script src="monsters.js"></script>
-<script src="mascots.js"></script>
+<script src="monsters.js?v=2026.12.12-3"></script>
+<script src="mascots.js?v=2026.12.12-3"></script>
 
 <script>
 {
@@ -998,12 +1005,14 @@ let msSave=Promise.resolve();
 function toggleMs(kid,id){const d=new Date();if(ymd(d)!==msDay)return;const c={...(msChk[kid]||{})};
   if((msChk.closed||{})[kid]){toast('<span>오늘 미션은 이미 마감했어요</span>');return}
   if(c[id])delete c[id];else c[id]=1;msChk={...msChk,[kid]:c};renderMs();const body={...msChk},day=msDay;msSave=msSave.then(()=>db.doc('mchk/'+day).set(body)).catch(fail);
-  const s=scoreOf(msChk,kid,d);if(c[id]&&s.done===s.total&&s.total)toast(`<span>${esc(KIDS.find(k=>k.id===kid).name)}: 오늘 미션 전부 성공! 🎉</span>`)}
+  const s=scoreOf(msChk,kid,d),kn=KIDS.find(k=>k.id===kid);
+  if(!isWd(d)&&c[id]&&s.total&&s.pct>=PASS){msSave.then(()=>closeDay(day,kid,false)).then(r=>{if(r&&r.egg){toast(`${MASCOTS.draw(kid,'happy')}<span>${esc(kn.name)}: 주말 미션 성공! 알 1개 받았어!</span>`);ensureAudio();speak(`${CALL[kid].sub}, 주말 미션 성공! 알 한 개 받았어!`)}});return}
+  if(c[id]&&s.done===s.total&&s.total)toast(`<span>${esc(kn.name)}: 오늘 미션 전부 성공! 🎉</span>`)}
 function renderMs(){
   if(!msCfg)return;const d=new Date(),gs=groupsFor(d);if(msGroup==null)msGroup=autoGroup();if(msGroup>=gs.length)msGroup=0;
   $('msSeg').innerHTML=gs.map((g,i)=>`<button data-mg="${i}" class="${i===msGroup?'on':''}">${esc(g.n)}</button>`).join('');
   const g=gs[msGroup]||{i:[]},closed=msChk.closed||{};
-  $('msInfo').textContent=`${dayType(d)==='weekday'?'평일':'주말'} 미션 · 하루 미션의 85% 이상 하면 하루 마감 때 알 1개`;
+  $('msInfo').textContent=dayType(d)==='weekday'?'평일 미션 · 하루 미션의 85% 이상 하면 잘 시간 마감 때 알 1개':'주말 미션 · 85% 이상 하는 순간 바로 알 1개';
   $('msKids').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),c=msChk[k.id]||{},cl=closed[k.id];
     return`<div class="mskid" style="--kc:${k.color}"><div class="mshead"><div class="msav">${MASCOTS.draw(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b><div class="muted">오늘 ${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 마감: 알 1개 받음':' · 마감 완료'):''}</div><div class="msbar"><i style="width:${s.pct*100}%"></i><em style="left:85%"></em></div></div></div>
     <div class="msitems">${g.i.length?g.i.map(x=>`<button class="msb${c[x.id]?' on':''}" data-mk="${k.id}" data-mi="${esc(x.id)}">${c[x.id]?'✔':'○'} ${esc(x.name)}</button>`).join(''):'<p class="empty">이 시간대 미션이 없어요. 설정 탭에서 추가할 수 있어요.</p>'}</div></div>`}).join('');
@@ -1115,6 +1124,20 @@ $('setWx').onclick=()=>{showTab('am');openPick()};
 {const c=lsg(WXC);if(c)renderWx(c)}
 loadWx();setInterval(loadWx,30*60000);
 $('alEggs').innerHTML=`7:50까지 ${eggI('y',3)} · 7:55까지 ${eggI('y',2)} · 8:00까지 ${eggI('y',1)}`;
+
+/* ---------- 버전 확인·새로고침 ---------- */
+const VER=window.FD_VER||'?';
+$('verNow').textContent=`${VER} (${window.FD_VER_TXT||''})`;
+function hardReload(v){const u=location.pathname+'?v='+encodeURIComponent(v||Date.now());location.replace(u+location.hash)}
+async function checkVer(manual){
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});const tx=await r.text();const m=tx.match(/window\.FD_VER="([^"]+)"/);
+    if(!m){$('verMsg').textContent='버전 정보를 찾지 못했어요';return}
+    if(m[1]!==VER){$('newVer').hidden=false;$('verMsg').textContent=`새 버전 ${m[1]}이 있어요. "지금 새로고침"을 눌러주세요.`;$('newVerBtn').onclick=()=>hardReload(m[1]);$('verReload').onclick=()=>hardReload(m[1])}
+    else{$('newVer').hidden=true;$('verMsg').textContent='최신 버전이에요'+(manual?' ✓':'')}
+  }catch(e){$('verMsg').textContent='인터넷이 연결되지 않아 확인하지 못했어요'}}
+$('verCheck').onclick=()=>{$('verMsg').textContent='확인하는 중…';checkVer(true)};
+$('verReload').onclick=()=>hardReload(VER+'-'+Date.now());
+setTimeout(()=>checkVer(false),3000);setInterval(()=>{if(!ringing)checkVer(false)},10*60000);
 
 function fail(e){if(e&&e.code==='invalid_argument')$('status').textContent='수정 권한이 없어서 저장되지 않았어요';else if(e&&e.code==='quota_exceeded')$('status').textContent='저장 공간이 가득 찼어요. 오래된 항목을 지워주세요';else $('status').textContent='연결이 잠시 불안정해요. 다시 시도해 주세요';}
 const rows=snap=>snap.docs.map(d=>({...d.data(),_id:d.id}));
