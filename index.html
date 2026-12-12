@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script>window.FD_VER="2026.12.12-5";window.FD_VER_TXT="12월 12일 밤 업데이트";</script>
-<script src="local-store.js?v=2026.12.12-5"></script>
+<script>window.FD_VER="2026.12.12-6";window.FD_VER_TXT="12월 12일 밤 업데이트";</script>
+<script src="local-store.js?v=2026.12.12-6"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="우리 가족">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -277,6 +277,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="meal"><label for="mD">저녁</label><input id="mD" data-k="d" placeholder="예: 된장찌개, 불고기"></div>
     <p class="muted" style="margin:0">입력하고 다른 곳을 누르면 저장돼요</p>
     <details><summary>유치원 급식표 넣기</summary>
+      <label class="up" style="background:var(--sky);margin-top:8px">📄 급식표 파일 고르기<input type="file" id="schoolFile" accept=".txt,text/plain" hidden></label>
+      <p class="muted" style="margin:6px 0 0">또는 코드를 붙여넣어도 돼요</p>
       <textarea id="schoolIn" placeholder="Claude가 만들어 준 급식표 코드를 붙여넣으세요" style="width:100%;min-height:80px;margin-top:8px;border-radius:12px;border:1px solid var(--line);padding:10px;font:13px monospace;background:var(--card);color:var(--ink)"></textarea>
       <button id="schoolBtn" style="margin-top:8px;background:var(--sky);color:#fff">급식표 넣기</button>
       <p class="muted" id="schoolMsg" style="margin:6px 0 0">점심 칸이 비어 있는 날만 급식으로 채워요. 직접 쓴 점심은 그대로 둬요.</p>
@@ -538,8 +540,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
   <button id="adCancel" style="width:100%;margin-top:8px">취소</button></div></div>
 <div class="lockbar" id="lockBar" hidden>🔓 부모 모드 <b id="lockLeft"></b> <button id="lockNow">잠그기</button></div>
 <div class="toast" id="toast"></div>
-<script src="monsters.js?v=2026.12.12-5"></script>
-<script src="mascots.js?v=2026.12.12-5"></script>
+<script src="monsters.js?v=2026.12.12-6"></script>
+<script src="mascots.js?v=2026.12.12-6"></script>
 
 <script>
 {
@@ -1260,16 +1262,23 @@ document.addEventListener('focusin',e=>{if(isAdult())return;const t=lockTarget(e
 {const t0=document.body.dataset.tab;if(t0==='set'||t0==='money')showTab('am')}
 
 /* ---------- 유치원 급식표 넣기 ---------- */
-function decodeSchool(code){const s=code.trim().replace(/^FDMEAL1:/,'');return JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s+/g,'')))))}
-$('schoolBtn').onclick=async()=>{
-  if(!db)return;let o;try{o=decodeSchool($('schoolIn').value)}catch(e){$('schoolMsg').textContent='코드가 올바르지 않아요. 전체를 다시 복사해서 붙여넣어 주세요.';return}
+function decodeSchool(code){const raw=String(code||'');const j=raw.indexOf('{');
+  if(j>=0&&raw.indexOf('FDMEAL1')<0)return JSON.parse(raw.slice(j,raw.lastIndexOf('}')+1));
+  const i=raw.indexOf('FDMEAL1');let s=i>=0?raw.slice(i+7):raw;s=s.replace(/[^A-Za-z0-9+/=]/g,'').replace(/^=+/,'');
+  const bin=atob(s);const bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+  return JSON.parse(new TextDecoder('utf-8').decode(bytes))}
+$('schoolBtn').onclick=()=>importSchool($('schoolIn').value);
+$('schoolFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('schoolMsg').textContent='파일을 읽는 중…';
+  try{importSchool(await f.text())}catch(err){$('schoolMsg').textContent='파일을 읽지 못했어요. Claude가 보내준 급식표 파일인지 확인해 주세요.'}});
+async function importSchool(text){
+  if(!db)return;let o;try{o=decodeSchool(text);if(!o||!o.days)throw 0}catch(e){$('schoolMsg').textContent='급식표 내용을 읽지 못했어요. Claude가 보내준 급식표 파일로 다시 해보세요.';return}
   const days=o.days||{};let filled=0,kept=0,n=0;
   for(const[day,m]of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day))continue;n++;
     const ref=db.doc('meals/'+day),snap=await ref.get(),cur=snap.exists?{...snap.data()}:{};
     const body={...cur,sa:m.a||'',sp:m.p||'',sl:m.l||''};
-    if(!cur.l&&m.l){body.l=m.l;filled++}else if(cur.l)kept++;
+    if((!cur.l||cur.l===cur.sl)&&m.l){body.l=m.l;filled++}else if(cur.l)kept++;
     await ref.set(body)}
-  $('schoolMsg').textContent=`${n}일치 급식표를 넣었어요. 점심 ${filled}일 채움${kept?`, 직접 쓴 ${kept}일은 그대로 뒀어요`:''}.`;$('schoolIn').value='';watchMeal()};
+  $('schoolMsg').textContent=`${n}일치 급식표를 넣었어요. 점심 ${filled}일 채움${kept?`, 직접 쓴 ${kept}일은 그대로 뒀어요`:''}.`;$('schoolIn').value='';watchMeal()}
 
 /* ---------- 냉장고 ---------- */
 let fr=[],frDone=null;const PLACE={fridge:'냉장',freezer:'냉동',room:'실온'};
