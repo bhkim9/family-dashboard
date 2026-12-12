@@ -118,7 +118,7 @@ body:not([data-tab=am]):not([data-tab=dash]) .dd{display:none}
 .chip.today b{color:var(--tom)}
 .status{max-width:1240px;margin:10px auto 0;font-size:14px;opacity:.85;min-height:1em}
 </style>
-<nav class="tabs" id="tabs" aria-label="화면 고르기"><button data-t="dash">🌈 대시보드</button><button data-t="am">📋 하루 일과</button><button data-t="kids">🥚 아이들</button><button data-t="home">🏠 우리집</button><button data-t="money">💰 가계부</button><button data-t="set">⚙️ 설정</button></nav>
+<nav class="tabs" id="tabs" aria-label="화면 고르기"><button data-t="dash">🌈 대시보드</button><button data-t="am">📋 하루 일과</button><button data-t="kids">🔴 포켓몬</button><button data-t="home">🏠 우리집</button><button data-t="money">💰 가계부</button><button data-t="set">⚙️ 설정</button></nav>
 <header class="top">
   <div class="toprow">
     <div class="dtw"><div class="hmas" id="hMas" aria-hidden="true"></div><div><h1 id="today">오늘</h1><p>우리 가족 게시판</p></div><div class="bigclock" aria-label="지금 시각"><small id="ampm">오전</small><b id="hm">0:00</b></div></div>
@@ -198,7 +198,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div id="dMsBody"></div>
   </section>
   <section class="card dcard" id="dKid" data-tab="dash" data-dk="kids" style="--hc:#ffc531">
-    <h2>루미 · 코코와 알 <button class="dgo" data-go="kids">아이들 ›</button></h2>
+    <h2>루미 · 코코와 포켓몬 <button class="dgo" data-go="kids">아이들 ›</button></h2>
     <div id="dKidBody"></div>
   </section>
   <section class="card dcard" id="dDd" data-tab="dash" data-dk="dd" style="--hc:#ff9f1c">
@@ -230,7 +230,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <details id="schedBox"><summary>알람 시간 설정 (요일별)</summary>
       <table class="sched"><thead><tr><th>요일</th><th>아침 알람</th><th>잘 시간 알람</th></tr></thead><tbody id="schedRows"></tbody></table>
       <label class="row" style="align-items:center;margin-top:8px">유치원 출발 시간 (평일) <input type="time" id="depTime" style="flex:0 0 150px"></label>
-      <p class="muted" style="margin:4px 0 0;color:#5a4a3a">아침 알람 시간부터 5분 안에 누르면 알 3개, 10분 안에 2개, 15분 안에 1개예요.</p>
+      <p class="muted" style="margin:4px 0 0;color:#5a4a3a">아침 알람 시간부터 5분 안에 누르면 몬스터볼 3개, 10분 안에 2개, 15분 안에 1개예요.</p>
     </details>
     <div class="alrow">
       <button class="armbtn" id="armBtn">🔔 알람 켜두기</button>
@@ -291,7 +291,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 </style>
   <section class="card wide" id="stk" data-tab="kids">
-    <h2>몬스터 스티커북 <span class="muted">50칸 = 선물!</span></h2>
+    <h2>포켓몬 스티커북 <span class="muted">50칸 = 선물!</span></h2>
     <div class="kids" id="kids"></div>
     <details><summary>칭찬 항목 관리 (부모용)</summary>
       <ul class="list" id="taskList" style="margin-top:8px"></ul>
@@ -560,20 +560,20 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 <div class="ov ring" id="ringOv" role="dialog" aria-label="알람">
   <div style="font:400 22px Jua,sans-serif" id="ringTitle">좋은 아침!</div>
   <h1 id="ringClock">7:45</h1>
-  <div class="msg" id="ringMsg">지금 오면 알 3개!</div>
+  <div class="msg" id="ringMsg">지금 오면 몬스터볼 3개!</div>
   <div class="kb" id="ringKids"></div>
   <button class="stopbtn" id="stopBtn">오늘 알람 끄기 (부모용)</button>
 </div>
-<div class="ov modal" id="bookOv" role="dialog" aria-label="스티커북">
+<div class="ov modal" id="bookOv" role="dialog" aria-label="포켓몬 스티커북">
   <div class="sheet">
-    <h2><span id="bookTitle">스티커북</span><button id="bookClose" aria-label="닫기">닫기</button></h2>
+    <h2><span id="bookTitle">포켓몬 스티커북</span><button id="bookClose" aria-label="닫기">닫기</button></h2>
     <div class="muted" id="bookSub"></div>
     <div class="row" style="margin-top:10px"><button id="bookPrev">‹ 이전 권</button><button id="bookNext">다음 권 ›</button></div>
     <div class="book" id="bookGrid"></div>
     <div class="detail" id="bookDetail" hidden></div>
   </div>
 </div>
-<div class="ov modal" id="dexOv" role="dialog" aria-label="몬스터 도감">
+<div class="ov modal" id="dexOv" role="dialog" aria-label="포켓몬 도감">
   <div class="sheet">
     <h2><span id="dexTitle">도감</span><button id="dexClose" aria-label="닫기">닫기</button></h2>
     <div class="muted" id="dexSub"></div>
@@ -581,7 +581,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="dex" id="dexGrid"></div>
   </div>
 </div>
-<div class="ov eggov" id="eggOv" role="dialog" aria-label="알 깨기"><div class="eggbox" id="eggBox"></div></div>
+<div class="ov eggov" id="eggOv" role="dialog" aria-label="몬스터볼 열기"><div class="eggbox" id="eggBox"></div></div>
 <div class="ov adultov" id="adultOv" role="dialog" aria-label="부모 확인"><div class="adbox">
   <div class="muted" id="adMsg">부모님만 열 수 있어요</div><div class="adq" id="adQ"></div><div class="adin" id="adIn"></div>
   <div class="adpad" id="adPad"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="back">←</button><button data-v="0">0</button><button data-v="ok" class="ok">확인</button></div>
@@ -657,7 +657,7 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .dsnack{font-size:13px;color:var(--sub);margin-top:6px}
 #dashSetList button:disabled{opacity:.25}
 </style>
-<script src="monsters.js?v=2026.12.12-7"></script>
+<script src="pokemon.js?v=2026.12.13-1"></script>
 <script src="mascots.js?v=2026.12.12-7"></script>
 
 <script>
@@ -703,7 +703,7 @@ function renderEvents(){
 }
 
 /* ---------- 칭찬 스티커 ---------- */
-/* ---------- 몬스터: 별 1개 = 알 1개, 알을 깨면 랜덤 몬스터 ---------- */
+/* ---------- 몬스터: 별 1개 = 몬스터볼 1개, 몬스터볼을 열면 랜덤 포켓몬 ---------- */
 const BOOK=50,MON=window.MONSTERS||{count:0,list:[],draw:()=>'',normal:[],rare:[]};
 const RNAME={n:'일반',r:'레어',s:'반짝이'};
 let books={};  // books[kid] = [{n, s:[{m,r,e}]}]
@@ -718,10 +718,10 @@ function renderKids(){
   <div><h3><span style="color:${k.color}">${k.name}</span><small>선물 ${Math.floor(st.placed/BOOK)}번</small></h3>
   <div class="cnt">${inBook} <small>/ 50칸 · 도감 ${dex}/${MON.count}</small></div><div class="bar"><i style="width:${inBook*2}%"></i></div></div></div>
   ${celebrate[k.id]?'<div class="reward">🎁 50칸 완성! 선물 받을 시간!</div>':''}
-  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`알 ${st.eggs}개 깨기!`:'알이 없어요'}</span></button>
-  <div class="row"><button class="bookbtn" data-book="${k.id}">📖 스티커북</button><button class="bookbtn" data-dex="${k.id}">🗂 도감</button></div>
+  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`몬스터볼 ${st.eggs}개 깨기!`:'몬스터볼이 없어요'}</span></button>
+  <div class="row"><button class="bookbtn" data-book="${k.id}">📖 포켓몬 스티커북</button><button class="bookbtn" data-dex="${k.id}">🗂 도감</button></div>
   <div class="tasks">${tasks.length?tasks.map(t=>`<button data-kid="${k.id}">${esc(t.name)}</button>`).join(''):'<span class="muted">항목을 추가해 주세요</span>'}</div>
-  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">알 하나 빼기</button></div></div>`}).join('');
+  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">몬스터볼 하나 빼기</button></div></div>`}).join('');
   $('taskList').innerHTML=tasks.map(t=>`<li><span class="t">${esc(t.name)}</span><button class="x" data-deltask="${esc(t._id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>';
   if(bookKid)renderBook();if(dexKid)renderDex();
   renderDash();
@@ -733,35 +733,34 @@ function queue(k,fn){kidChain[k]=(kidChain[k]||Promise.resolve()).then(fn).catch
 async function addStar(kid,delta){
   if(!db||!delta)return;const st=kstate(kid),eggs=Math.max(0,st.eggs+delta);if(eggs===st.eggs)return;
   const body={v:2,eggs,placed:st.placed};kidData[kid]=body;pendK[kid]=body;renderKids();
-  if(delta>0){const k=KIDS.find(x=>x.id===kid);toast(`${eggSvg(kid,0)}<span>${k.name}: 알 ${delta}개 받았어!</span>`)}
+  if(delta>0){const k=KIDS.find(x=>x.id===kid);toast(`${eggSvg(kid,0)}<span>${k.name}: 몬스터볼 ${delta}개 받았어!</span>`)}
   queue(kid,()=>db.doc('kids/'+kid).set(body)).then(()=>{if(pendK[kid]===body)delete pendK[kid]});
 }
 
 /* ---------- 알 ---------- */
 const EGGC={k1:['#dbe9ff','#3d8bfd'],k2:['#ffe0ee','#ff5fa2'],y:['#fff3c4','#ffb238']};
 const eggI=(k,n)=>`<span class="ei">${eggSvg(k,0).repeat(n)}</span>`;
-function eggSvg(k,stage){const[c,a]=EGGC[k]||EGGC.k1;
-  return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true"><ellipse cx="50" cy="94" rx="24" ry="4" fill="#000" opacity=".12"/><path d="M50 8C70 8 84 40 84 60C84 80 69 92 50 92C31 92 16 80 16 60C16 40 30 8 50 8Z" fill="${c}" stroke="#2b2433" stroke-width="2.5"/><circle cx="36" cy="44" r="6" fill="${a}" opacity=".8"/><circle cx="62" cy="34" r="4" fill="${a}" opacity=".8"/><circle cx="64" cy="66" r="8" fill="${a}" opacity=".8"/><circle cx="38" cy="74" r="4" fill="${a}" opacity=".8"/><path d="M30 30Q36 18 46 15" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>${stage>=1?'<path d="M28 52L38 46L44 56L52 48L58 58L66 50L72 56" fill="none" stroke="#2b2433" stroke-width="2.4" stroke-linejoin="round"/>':''}${stage>=2?'<path d="M44 56L42 68M58 58L62 70M38 46L32 40" stroke="#2b2433" stroke-width="2" fill="none"/>':''}</svg>`}
+function eggSvg(k,stage){const[c,a]=EGGC[k]||EGGC.k1;return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true"><defs><clipPath id="ballClip"><circle cx="50" cy="50" r="39"/></clipPath></defs><circle cx="50" cy="52" r="42" fill="#fff" stroke="#26233a" stroke-width="4"/><g clip-path="url(#ballClip)"><rect x="8" y="8" width="84" height="42" fill="#ef4444"/><rect x="8" y="50" width="84" height="42" fill="#fff"/><path d="M8 50H92" stroke="#26233a" stroke-width="9"/></g><circle cx="50" cy="50" r="12" fill="#fff" stroke="#26233a" stroke-width="4"/><circle cx="50" cy="50" r="5" fill="#dbeafe"/><path d="M27 25Q36 15 46 14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>${stage>=1?'<path d="M28 35L40 30L46 39L56 30L64 39L73 33" fill="none" stroke="#26233a" stroke-width="3"/>':''}${stage>=2?'<path d="M42 36L39 25M60 38L65 26" stroke="#26233a" stroke-width="2.5" fill="none"/>':''}</svg>`}
 let eggKid=null,eggTaps=0,eggBusy=false;
 function openEgg(k){eggKid=k;eggTaps=0;renderEgg();$('eggOv').classList.add('show')}
 function renderEgg(res){
   const k=KIDS.find(x=>x.id===eggKid);if(!k)return;const st=kstate(eggKid);
-  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 알 · 남은 알 ${st.eggs}개</p><button class="eggtap" id="eggTap" aria-label="알 깨기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['톡톡 눌러서 깨보자!','조금 더!','거의 다 됐어!'][eggTaps]||''}</p>`;return}
+  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 몬스터볼 · 남은 몬스터볼 ${st.eggs}개</p><button class="eggtap" id="eggTap" aria-label="몬스터볼 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['몬스터볼을 눌러 포켓몬을 만나자!','한 번 더 눌러봐!','포켓몬이 나오려고 해!'][eggTaps]||''}</p>`;return}
   const m=MON.list[res.s.m],nm=res.s.e?m.n2:m.n;
-  const head=res.evolved?'진화했어!':res.count===1?'새 친구!':`또 만났다! (${Math.min(res.count,3)}/3)`;
+  const head=res.evolved?'진화했어!':res.count===1?'새 포켓몬!':`또 만났다! (${Math.min(res.count,3)}/3)`;
   $('eggBox').className='eggbox reveal r-'+res.s.r;
   $('eggBox').innerHTML=`${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
    <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">${esc(m.e)} 속성</span>
-   ${res.evolved?`<p class="egghint">${esc(m.n)} → ${esc(m.n2)}</p>`:res.count<3?`<p class="egghint">${3-res.count}마리 더 모으면 진화!</p>`:''}
-   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 선물 받을 시간!</div>':''}
-   <div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 알 깨기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
+   ${res.evolved?`<p class="egghint">${esc(m.n)} → ${esc(m.n2)}</p>`:m.evo!==res.s.m+1&&res.count<3?`<p class="egghint">${3-res.count}마리 더 모으면 진화!</p>`:''}
+   ${res.gift?'<div class="reward">🎁 포켓몬 스티커북 50칸 완성! 선물 받을 시간!</div>':''}
+   <div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 몬스터볼 열기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
 }
 function hatch(k){
   const st=kstate(k);if(!db||st.eggs<1)return null;
   const r=Math.random(),tier=r<.08?'s':r<.30?'r':'n';
   const pool=tier==='r'?MON.rare:tier==='n'?MON.normal:MON.list.map(x=>x.i);
   const m=pool[Math.floor(Math.random()*pool.length)];
-  const cnt=((dexOf(k)[m]||{}).n||0)+1,s={m,r:tier,e:cnt>=3?1:0};
+  const cnt=((dexOf(k)[m]||{}).n||0)+1,canEvolve=MON.list[m].evo!==m+1,s={m,r:tier,e:cnt>=3&&canEvolve?1:0};
   const bn=Math.floor(st.placed/BOOK),bid=k+'_'+bn,old=(books[k]||[]).find(b=>b.n===bn),arr=[...((old&&old.s)||[]),s];
   const bdoc={kid:k,n:bn,s:arr},kdoc={v:2,eggs:st.eggs-1,placed:st.placed+1};
   // 화면 먼저 반영
@@ -784,10 +783,10 @@ $('eggOv').addEventListener('click',e=>{
   }
 });
 
-/* ---------- 스티커북 ---------- */
+/* ---------- 포켓몬 스티커북 ---------- */
 let bookKid=null,bookNo=0,bookSel=-1;
 function openBook(kid){bookKid=kid;const P=kstate(kid).placed;bookNo=Math.max(0,Math.floor(Math.max(0,P-1)/BOOK));bookSel=-1;renderBook();$('bookOv').classList.add('show')}
-function cardHtml(m,c,shinyOnly){const mm=MON.list[m],ev=c>=3;
+function cardHtml(m,c,shinyOnly){const mm=MON.list[m],ev=c>=3&&mm.evo!==m+1;
   return `<div class="mcard" style="--ec:${mm.ec}"><div class="mhead"><span>No.${String(m+1).padStart(3,'0')}</span><span>${mm.g==='r'?'★ 레어':'일반'}</span></div>
   <div class="mforms"><div>${MON.draw(m,{})}<small>${esc(mm.n)}</small></div>${ev?`<div class="arrow">→</div><div>${MON.draw(m,{evo:1})}<small>${esc(mm.n2)}</small></div>`:''}</div>
   <div class="mbody"><b>${esc(ev?mm.n2:mm.n)}</b><span class="tag" style="background:${mm.ec}">${esc(mm.e)} 속성</span>
@@ -795,7 +794,7 @@ function cardHtml(m,c,shinyOnly){const mm=MON.list[m],ev=c>=3;
 function renderBook(){
   const k=KIDS.find(x=>x.id===bookKid);if(!k)return;const all=stickers(bookKid),P=all.length,start=bookNo*BOOK,maxNo=Math.floor(Math.max(0,P-1)/BOOK);
   if(bookNo>maxNo)bookNo=maxNo;
-  $('bookTitle').textContent=`${k.name}의 스티커북 ${bookNo+1}권`;
+  $('bookTitle').textContent=`${k.name}의 포켓몬 스티커북 ${bookNo+1}권`;
   const got=Math.min(BOOK,Math.max(0,P-start));
   $('bookSub').textContent=got>=BOOK?'완성! 🎁':`${got}칸 모았어요 · ${BOOK-got}칸 남았어요`;
   $('bookPrev').disabled=bookNo<=0;$('bookNext').disabled=bookNo>=maxNo;
@@ -815,8 +814,8 @@ let dexKid=null,dexSel=-1;
 function openDex(k){dexKid=k;dexSel=-1;renderDex();$('dexOv').classList.add('show')}
 function renderDex(){
   const k=KIDS.find(x=>x.id===dexKid);if(!k)return;const dx=dexOf(dexKid),have=Object.keys(dx).length,evo=Object.values(dx).filter(x=>x.n>=3).length;
-  $('dexTitle').textContent=`${k.name}의 몬스터 도감`;$('dexSub').textContent=`${have} / ${MON.count}마리 발견 · 진화 ${evo}마리`;
-  $('dexGrid').innerHTML=MON.list.map(m=>{const x=dx[m.i];return x?`<button class="dslot${m.g==='r'?' rr':''}" data-dex-i="${m.i}"><span class="no">${m.i+1}</span>${MON.draw(m.i,{evo:x.n>=3})}${x.shiny?'<span class="sh">✨</span>':''}<span class="nm">${esc(x.n>=3?m.n2:m.n)}</span></button>`
+  $('dexTitle').textContent=`${k.name}의 포켓몬 도감`;$('dexSub').textContent=`${have} / ${MON.count}마리 발견 · 진화 ${evo}마리`;
+  $('dexGrid').innerHTML=MON.list.map(m=>{const x=dx[m.i];return x?`<button class="dslot${m.g==='r'?' rr':''}" data-dex-i="${m.i}"><span class="no">${m.i+1}</span>${MON.draw(m.i,{evo:x.n>=3&&m.evo!==m.i+1})}${x.shiny?'<span class="sh">✨</span>':''}<span class="nm">${esc(x.n>=3&&m.evo!==m.i+1?m.n2:m.n)}</span></button>`
     :`<div class="dslot sil"><span class="no">${m.i+1}</span>${MON.draw(m.i,{})}<span class="nm">???</span></div>`}).join('');
   const d=$('dexDetail');if(dexSel>=0&&dx[dexSel]){d.hidden=false;d.innerHTML=cardHtml(dexSel,dx[dexSel].n,dx[dexSel].shiny)}else d.hidden=true;
 }
@@ -978,7 +977,7 @@ function stopRing(){ringing=false;stopMusic();setTimeout(()=>{if(!ringing){hideR
 function renderRing(){
   if(!$('ringOv').classList.contains('show'))return;const now=new Date(),p=phaseOf(now),doc=ad[mode];
   $('ringClock').textContent=clock12(now);
-  $('ringMsg').innerHTML=!remaining().length?(mode==='pm'?'모두 잘 자~ 좋은 꿈 꿔!':'둘 다 왔다! 오늘도 잘했어~'):mode==='pm'?'이제 잘 시간이야. 버튼을 눌러줘!':p?`지금 오면 알 ${p}개! ${eggI('y',p)}`:'유치원 갈 시간이야!';
+  $('ringMsg').innerHTML=!remaining().length?(mode==='pm'?'모두 잘 자~ 좋은 꿈 꿔!':'둘 다 왔다! 오늘도 잘했어~'):mode==='pm'?'이제 잘 시간이야. 버튼을 눌러줘!':p?`지금 오면 몬스터볼 ${p}개! ${eggI('y',p)}`:'유치원 갈 시간이야!';
   const key=mode+KIDS.map(k=>k.id+':'+JSON.stringify(doc[k.id]||'-')).join('|');
   if(key===ringKey)return;ringKey=key;
   $('ringKids').innerHTML=KIDS.map(k=>{const r=doc[k.id];
@@ -993,13 +992,13 @@ async function pressKid(id){
     const r=await closeDay(alarmDay,id,false)||{done:0,total:0,egg:false};
     al.pm[id]={t:Date.now(),...r};ad.pm={...ad.pm,...al.pm};saveAlarm('pm');renderRing();
     const rest=remaining('pm');
-    let line=r.egg?`${CALL[id].sub}, 오늘 미션 ${r.done}개 성공! 알 한 개 받았어!`:`${CALL[id].sub}, 아쉽다~ 오늘도 너무 잘했지만 내일 다시 해보자!`;
+    let line=r.egg?`${CALL[id].sub}, 오늘 미션 ${r.done}개 성공! 몬스터볼 한 개 받았어!`:`${CALL[id].sub}, 아쉽다~ 오늘도 너무 잘했지만 내일 다시 해보자!`;
     if(!rest.length)line+=' 모두 잘 자~';
     speak(line);lastPhase=0;lastSpeak=Date.now();if(!rest.length)stopRing();return}
   const s=phaseOf(new Date());
   al.am[id]={t:Date.now(),s};ad.am={...ad.am,...al.am};alarmDoc=ad.am;saveAlarm('am');renderRing();renderCountdown();
   if(s)addStar(id,s);
-  const rest=remaining('am');let line=s?`${CALL[id].sub} 알 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
+  const rest=remaining('am');let line=s?`${CALL[id].sub} 몬스터볼 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
   line+=rest.length?` ${rest.map(r=>CALL[r.id].also).join(', ')}도 빨리 와~`:' 둘 다 왔다! 오늘도 잘했어~';
   speak(line);lastPhase=phaseOf(new Date());
   if(!rest.length)stopRing();
@@ -1201,15 +1200,15 @@ function toggleMs(kid,id){const d=new Date();if(ymd(d)!==msDay)return;const c={.
   if((msChk.closed||{})[kid]){toast('<span>오늘 미션은 이미 마감했어요</span>');return}
   if(c[id])delete c[id];else c[id]=1;msChk={...msChk,[kid]:c};renderMs();const body={...msChk},day=msDay;msSave=msSave.then(()=>db.doc('mchk/'+day).set(body)).catch(fail);
   const s=scoreOf(msChk,kid,d),kn=KIDS.find(k=>k.id===kid);
-  if(!isWd(d)&&c[id]&&s.total&&s.pct>=PASS){msSave.then(()=>closeDay(day,kid,false)).then(r=>{if(r&&r.egg){toast(`${MASCOTS.draw(kid,'happy')}<span>${esc(kn.name)}: 주말 미션 성공! 알 1개 받았어!</span>`);ensureAudio();speak(`${CALL[kid].sub}, 주말 미션 성공! 알 한 개 받았어!`)}});return}
+  if(!isWd(d)&&c[id]&&s.total&&s.pct>=PASS){msSave.then(()=>closeDay(day,kid,false)).then(r=>{if(r&&r.egg){toast(`${MASCOTS.draw(kid,'happy')}<span>${esc(kn.name)}: 주말 미션 성공! 몬스터볼 1개 받았어!</span>`);ensureAudio();speak(`${CALL[kid].sub}, 주말 미션 성공! 몬스터볼 한 개 받았어!`)}});return}
   if(c[id]&&s.done===s.total&&s.total)toast(`<span>${esc(kn.name)}: 오늘 미션 전부 성공! 🎉</span>`)}
 function renderMs(){
   if(!msCfg)return;const d=new Date(),gs=groupsFor(d);if(msGroup==null)msGroup=autoGroup();if(msGroup>=gs.length)msGroup=0;
   $('msSeg').innerHTML=gs.map((g,i)=>`<button data-mg="${i}" class="${i===msGroup?'on':''}">${esc(g.n)}</button>`).join('');
   const g=gs[msGroup]||{i:[]},closed=msChk.closed||{};
-  $('msInfo').textContent=dayType(d)==='weekday'?'평일 미션 · 하루 미션의 85% 이상 하면 잘 시간 마감 때 알 1개':'주말 미션 · 85% 이상 하는 순간 바로 알 1개';
+  $('msInfo').textContent=dayType(d)==='weekday'?'평일 미션 · 하루 미션의 85% 이상 하면 잘 시간 마감 때 몬스터볼 1개':'주말 미션 · 85% 이상 하는 순간 바로 몬스터볼 1개';
   $('msKids').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),c=msChk[k.id]||{},cl=closed[k.id];
-    return`<div class="mskid" style="--kc:${k.color}"><div class="mshead"><div class="msav">${MASCOTS.draw(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b><div class="muted">오늘 ${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 마감: 알 1개 받음':' · 마감 완료'):''}</div><div class="msbar"><i style="width:${s.pct*100}%"></i><em style="left:85%"></em></div></div></div>
+    return`<div class="mskid" style="--kc:${k.color}"><div class="mshead"><div class="msav">${MASCOTS.draw(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b><div class="muted">오늘 ${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 마감: 몬스터볼 1개 받음':' · 마감 완료'):''}</div><div class="msbar"><i style="width:${s.pct*100}%"></i><em style="left:85%"></em></div></div></div>
     <div class="msitems">${g.i.length?g.i.map(x=>`<button class="msb${c[x.id]?' on':''}" data-mk="${k.id}" data-mi="${esc(x.id)}">${c[x.id]?'✔':'○'} ${esc(x.name)}</button>`).join(''):'<p class="empty">이 시간대 미션이 없어요. 설정 탭에서 추가할 수 있어요.</p>'}</div></div>`}).join('');
   renderDash();const lr=lsg('fd:lastclose');$('msLast').hidden=!(lr&&lr.day===ymd(d));if(lr&&lr.day===ymd(d))$('msLast').textContent=lr.text;
 }
@@ -1225,14 +1224,14 @@ async function closeDay(day,kid,silent){
 async function autoClose(){
   if(!db||!msCfg)return;const lines=[];
   for(let i=1;i<=3;i++){const d=new Date();d.setDate(d.getDate()-i);const day=ymd(d);const snap=await db.doc('mchk/'+day).get();if(!snap.exists)continue;
-    const cl=snap.data().closed||{};for(const k of KIDS){if(cl[k.id])continue;const r=await closeDay(day,k.id,true);if(r&&i===1)lines.push(`${k.name} ${r.done}/${r.total}${r.egg?' 알 1개 받음':''}`)}}
+    const cl=snap.data().closed||{};for(const k of KIDS){if(cl[k.id])continue;const r=await closeDay(day,k.id,true);if(r&&i===1)lines.push(`${k.name} ${r.done}/${r.total}${r.egg?' 몬스터볼 1개 받음':''}`)}}
   if(lines.length)lss('fd:lastclose',{day:ymd(new Date()),text:'어젯밤 자동 마감: '+lines.join(' · ')});renderMs()}
 /* 미션 관리 (부모용) */
 function renderMgr(){
   if(!msCfg)return;for(const b of $('mgDay').children)b.classList.toggle('on',b.dataset.d===mgDay);
   $('mgGroups').innerHTML=(msCfg[mgDay]||[]).map((g,gi)=>`<div class="mggroup"><b>${esc(g.n)}</b><ul class="list">${g.i.map(x=>`<li><span class="t">${esc(x.name)}</span><button class="x" data-mgdel="${gi}:${esc(x.id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>'}</ul>
     <form class="row" data-mgadd="${gi}"><input placeholder="새 미션 이름" required><button>추가</button></form></div>`).join('');
-  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 알 1개`:'미션이 없으면 그날은 마감 알이 없어요'}
+  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 몬스터볼 1개`:'미션이 없으면 그날은 마감 몬스터볼이 없어요'}
 async function saveMs(){renderMs();renderMgr();try{await db.doc('missioncfg/main').set(msCfg)}catch(e){fail(e)}}
 $('mgDay').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){mgDay=b.dataset.d;renderMgr()}});
 $('mgGroups').addEventListener('click',e=>{const b=e.target.closest('[data-mgdel]');if(!b)return;const[gi,id]=b.dataset.mgdel.split(':');const cfg=JSON.parse(JSON.stringify(msCfg));cfg[mgDay][+gi].i=cfg[mgDay][+gi].i.filter(x=>x.id!==id);msCfg=cfg;saveMs()});
@@ -1487,9 +1486,9 @@ function renderSch(){const t=new Date(),m=new Date();m.setDate(t.getDate()+1);co
   const nx=events.filter(e=>e.date>tw).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')))[0];
   $('schNext').textContent=nx?`다음 일정 ${parse(nx.date).getMonth()+1}/${parse(nx.date).getDate()} · ${nx.title}`:''}
 function renderDMs(){if(!msCfg){$('dMsBody').innerHTML='<p class="empty">불러오는 중…</p>';return}const d=new Date();
-  $('dMsBody').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),cl=(msChk.closed||{})[k.id];return`<div class="dms" style="--kc:${k.color}"><div class="av">${MASCOTS.draw(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 알 받음':' · 마감'):''}</span><div class="bar"><i style="width:${s.pct*100}%"></i><em></em></div></div></div>`}).join('')+`<p class="muted" style="margin:4px 0 0">${isWd(d)?'85% 넘으면 잘 시간에 알 1개':'85% 넘는 순간 알 1개'}</p>`}
+  $('dMsBody').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),cl=(msChk.closed||{})[k.id];return`<div class="dms" style="--kc:${k.color}"><div class="av">${MASCOTS.draw(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 몬스터볼 받음':' · 마감'):''}</span><div class="bar"><i style="width:${s.pct*100}%"></i><em></em></div></div></div>`}).join('')+`<p class="muted" style="margin:4px 0 0">${isWd(d)?'85% 넘으면 잘 시간에 몬스터볼 1개':'85% 넘는 순간 몬스터볼 1개'}</p>`}
 function renderDKids(){$('dKidBody').innerHTML=KIDS.map(k=>{const st=kstate(k.id),dex=Object.keys(dexOf(k.id)).length,mn=(MASCOTS[k.id]||{}).name||'';
-  return`<div class="dkid"><div class="av">${MASCOTS.draw(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 알 ${st.eggs}개</div><div class="muted">몬스터 ${dex}/${MON.count||100} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'알 깨기':'알 없음'}</button></div>`}).join('')}
+  return`<div class="dkid"><div class="av">${MASCOTS.draw(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 몬스터볼 ${st.eggs}개</div><div class="muted">포켓몬 ${dex}/${MON.count||100} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'몬스터볼 열기':'몬스터볼 없음'}</button></div>`}).join('')}
 function renderDDd(){const rows=ddays.map(x=>({...x,next:nextDate(x)})).filter(x=>x.next&&dayDiff(x.next)>=0).sort((a,b)=>a.next-b.next).slice(0,6);
   $('dDdList').innerHTML=rows.length?rows.map(x=>{const n=dayDiff(x.next);return`<li><span class="dn">${n===0?'D-DAY':'D-'+n}</span><span>${esc(x.title)}</span><span class="dt">${x.next.getMonth()+1}/${x.next.getDate()}</span></li>`}).join(''):'<li class="empty">다가오는 날이 없어요</li>'}
 function renderDShop(){const s=shop.filter(x=>!x.done).sort((a,b)=>a.ts-b.ts);
@@ -1512,6 +1511,8 @@ const loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 �
   if(!db){clearTimeout(loadTimer);$('status').textContent='로그인하면 가족과 함께 저장하고 볼 수 있어요';return}
   claude.use('assets').then(a=>{assets=a;if(!a)$('upLabel').style.display='none'});
   const ok=s=>{if(!s.metadata.fromCache){gotData=true;clearTimeout(loadTimer);$('status').textContent=''}};
+  const resetKey='fd:pokemon-collection-reset-v1';
+  if(!localStorage.getItem(resetKey)){try{const old=await db.collection('books').get();for(const d of old.docs)await db.doc('books/'+d.id).delete();for(const kid of KIDS)await db.doc('kids/'+kid.id).set({v:2,eggs:0,placed:0});localStorage.setItem(resetKey,'1')}catch(err){console.error('포켓몬 수집 초기화 실패',err)}}
   db.collection('events').onSnapshot(s=>{events=rows(s);renderEvents();ok(s)},fail);
   db.collection('tasks').orderBy('ts').onSnapshot(s=>{tasks=rows(s);renderKids();ok(s)},fail);
   db.collection('kids').onSnapshot(s=>{for(const d of s.docs)kidData[d.id]=pendK[d.id]||{...d.data()};renderKids();renderRing();ok(s)},fail);
