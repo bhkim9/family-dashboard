@@ -41,6 +41,9 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 .wxrow{display:flex;flex-wrap:wrap;gap:6px}.wxrow span{background:color-mix(in srgb,var(--bg) 14%,transparent);border-radius:99px;padding:3px 10px;font-size:14px;white-space:nowrap}
 .wxrow .g1{background:#2f7de1;color:#fff}.wxrow .g2{background:#3bb273;color:#fff}.wxrow .g3{background:#f29a2e;color:#fff}.wxrow .g4{background:#e5484d;color:#fff}
 .wxtips{display:flex;flex-wrap:wrap;gap:6px}.wxtips span{background:var(--star);color:#1d2733;border-radius:12px;padding:4px 10px;font:400 17px Jua,sans-serif}
+[hidden]{display:none!important}
+.wxpick{background:var(--bg);color:var(--ink);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.wxres{display:flex;flex-direction:column;gap:6px}.wxres button{text-align:left;background:var(--soft);display:flex;justify-content:space-between;gap:8px;align-items:center}.wxres small{color:var(--sub)}.wxres span{font-size:14px;color:var(--sub)}
 .wxfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;opacity:.9}.wxfoot button{min-height:40px;background:#fff;color:#1d2733;font-weight:700}
 
 .dtw{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
@@ -100,7 +103,12 @@ body:not([data-tab=am]) .dd{display:none}
       <div class="wxrow" id="wxRow"></div>
       <div class="wxhours" id="wxHours"></div>
       <div class="wxtips" id="wxTips"></div>
-      <div class="wxfoot"><button id="wxLoc" hidden>📍 현재 위치로 설정</button><a class="wx" id="wxLink" href="https://search.naver.com/search.naver?query=%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">날씨 보기</a><span id="wxAt"></span></div>
+      <div class="wxpick" id="wxPick" hidden>
+        <form id="wxPickForm" class="row"><input id="wxQ" placeholder="지역 이름 (예: 오산, 강릉)" autocomplete="off"><button>찾기</button></form>
+        <div class="wxres" id="wxRes"></div>
+        <div class="row"><button type="button" id="wxHome">🏠 오산으로</button><button type="button" id="wxLoc">📍 현재 위치</button><button type="button" id="wxPickClose">닫기</button></div>
+      </div>
+      <div class="wxfoot"><button id="wxPlace" title="지역 바꾸기">📍 오산</button><a class="wx" id="wxLink" href="https://search.naver.com/search.naver?query=%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">날씨 보기</a><span id="wxAt"></span></div>
     </div>
   </div>
   <div class="dd" id="ddays" aria-label="D-day"></div>
@@ -352,6 +360,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
   </section>
   <section class="card wide" id="setCard" data-tab="set">
     <h2>설정 · 백업</h2>
+    <div class="row"><button id="setWx">날씨 지역 바꾸기</button></div>
     <p class="muted" style="margin:0">모든 내용은 이 아이패드 안에만 저장돼요. 사파리 기록을 지우기 전이나 가끔 한 번씩 백업 코드를 만들어 카톡 나와의 채팅 같은 곳에 보관해 두세요. (사진은 백업에 포함되지 않아요)</p>
     <div class="row"><button id="editSet">가족 정보 고치기</button><button id="mkBackup">백업 코드 만들기</button><button id="copyBackup" hidden>코드 복사</button></div>
     <textarea id="backupOut" readonly hidden style="width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);padding:10px;font:13px monospace;background:var(--soft);color:var(--ink)"></textarea>
@@ -1074,21 +1083,34 @@ function renderWx(w){
   $('wxTips').innerHTML=tips.slice(0,3).map(x=>`<span>${x}</span>`).join('');
   const at=new Date(w.at);$('wxAt').textContent=`${at.getHours()}:${pad(at.getMinutes())} 기준`;
 }
+const WX_HOME={lat:37.15,lon:127.077,name:'오산'};
+function wxLocNow(){let l=lsg(WXK);if(!l){l=WX_HOME;lss(WXK,l)}return l}
 async function loadWx(){
-  const loc=lsg(WXK);$('wxLoc').hidden=!!loc;
-  if(!loc){$('wxD').textContent='📍 위치를 설정하면 날씨가 나와요';$('wxIc').innerHTML=wxIcon(1,1);return}
+  const loc=wxLocNow();$('wxPlace').textContent='📍 '+(loc.name||'현재 위치');
   try{
     const q=`latitude=${loc.lat}&longitude=${loc.lon}&timezone=Asia%2FSeoul`;
     const [f,a]=await Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=1`).then(r=>{if(!r.ok)throw 0;return r.json()}),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`).then(r=>r.ok?r.json():null).catch(()=>null)]);
-    const w={f,a,at:Date.now()};lss(WXC,w);renderWx(w);
+    const w={f,a,at:Date.now(),place:loc.name};lss(WXC,w);renderWx(w);
   }catch(e){const old=lsg(WXC);if(old){renderWx(old);$('wxAt').textContent+=' (연결 안 됨)'}else $('wxD').textContent='날씨를 불러오지 못했어요'}
 }
-$('wxLoc').onclick=()=>{if(!navigator.geolocation){$('wxD').textContent='이 기기에서는 위치를 쓸 수 없어요';return}
-  $('wxD').textContent='위치를 확인하는 중…';
-  navigator.geolocation.getCurrentPosition(p=>{lss(WXK,{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)});loadWx()},
-    ()=>{$('wxD').textContent='위치 권한이 필요해요. 설정 → 개인정보 보호 → 위치 서비스에서 허용해 주세요'},{timeout:15000,maximumAge:600000})};
+function setPlace(l){lss(WXK,l);lss(WXC,null);$('wxPick').hidden=true;$('wxD').textContent='날씨를 불러오는 중…';loadWx()}
+function openPick(){$('wxPick').hidden=false;$('wxRes').innerHTML='';$('wxQ').value='';window.scrollTo(0,0);setTimeout(()=>$('wxQ').focus(),50)}
+$('wxPlace').onclick=openPick;$('wxPickClose').onclick=()=>{$('wxPick').hidden=true};
+$('wxPickForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('wxQ').value.trim();if(!q)return;$('wxRes').innerHTML='<span>찾는 중…</span>';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ko&format=json&name='+encodeURIComponent(q)).then(r=>r.json());
+    const list=(r.results||[]).filter(x=>x.latitude!=null);
+    $('wxRes').innerHTML=list.length?list.map((x,i)=>`<button type="button" data-wi="${i}">${esc(x.name)}<small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></button>`).join(''):'<span>찾지 못했어요. "오산", "강릉"처럼 시·군 이름으로 찾아보세요.</span>';
+    $('wxRes').onclick=ev=>{const b=ev.target.closest('[data-wi]');if(!b)return;const x=list[+b.dataset.wi];setPlace({lat:+x.latitude.toFixed(3),lon:+x.longitude.toFixed(3),name:x.name})};
+  }catch(err){$('wxRes').innerHTML='<span>검색하지 못했어요. 인터넷 연결을 확인해 주세요.</span>'}});
+$('wxHome').onclick=()=>setPlace(WX_HOME);
+$('wxLoc').onclick=()=>{if(!navigator.geolocation){$('wxRes').innerHTML='<span>이 기기에서는 위치를 쓸 수 없어요</span>';return}
+  $('wxRes').innerHTML='<span>위치를 확인하는 중…</span>';let done=false;
+  const guard=setTimeout(()=>{if(!done){done=true;$('wxRes').innerHTML='<span>위치를 받지 못했어요. 위 칸에 지역 이름을 입력해서 골라주세요.</span>'}},15000);
+  navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(guard);setPlace({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:'현재 위치'})},
+    ()=>{if(done)return;done=true;clearTimeout(guard);$('wxRes').innerHTML='<span>위치 권한이 없어요. 지역 이름을 입력해서 골라주세요.</span>'},{timeout:15000,maximumAge:600000})};
+$('setWx').onclick=()=>{showTab('am');openPick()};
 {const S=window.FD.settings;if(S&&S.wx)$('wxLink').href='https://search.naver.com/search.naver?query='+encodeURIComponent(S.wx+' 날씨')}
 {const c=lsg(WXC);if(c)renderWx(c)}
 loadWx();setInterval(loadWx,30*60000);
