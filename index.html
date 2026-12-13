@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script>window.FD_VER="2026.12.13-4";window.FD_VER_TXT="12월 13일 업데이트 (자연스러운 목소리)";</script>
-<script src="local-store.js?v=2026.12.13-4"></script>
+<script>window.FD_VER="2026.12.13-6";window.FD_VER_TXT="12월 13일 업데이트 (가족 저장소·폰 화면·퇴근 알림)";</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="local-store.js?v=2026.12.13-6"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="우리 가족">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,7 +90,7 @@ body:not([data-tab=am]):not([data-tab=dash]) .dd{display:none}
 .altwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 .ring.prep{background:radial-gradient(circle at 50% 0%,#bfe4ff,#6fa8f5 60%,#3b62c9);color:#13203d}
-.wkbox{margin-top:4px}.wkbox .armbtn{width:100%;min-height:56px;font:400 22px Jua,sans-serif;background:#3b62c9}
+.wkbox{margin-top:4px}.wkrow{display:flex;gap:8px}.wkrow #wkBtn{flex:1}#wkReset{min-height:56px;font:400 18px Jua,sans-serif;background:#fff;border:2px solid #d8c9b8;white-space:nowrap}.wkbox .armbtn{width:100%;min-height:56px;font:400 22px Jua,sans-serif;background:#3b62c9}
 .ring.night{background:radial-gradient(circle at 50% 0%,#5b5fc7,#2a2d6e 60%,#14163a);color:#eef2ff}
 .ring.night .stopbtn{background:rgba(255,255,255,.2);color:#fff}
 .mggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
@@ -120,7 +123,7 @@ body:not([data-tab=am]):not([data-tab=dash]) .dd{display:none}
 .chip.today b{color:var(--tom)}
 .status{max-width:1240px;margin:10px auto 0;font-size:14px;opacity:.85;min-height:1em}
 </style>
-<nav class="tabs" id="tabs" aria-label="화면 고르기"><button data-t="dash">🌈 대시보드</button><button data-t="am">📋 하루 일과</button><button data-t="kids">🥚 아이들</button><button data-t="home">🏠 우리집</button><button data-t="money">💰 가계부</button><button data-t="set">⚙️ 설정</button></nav>
+<nav class="tabs" id="tabs" aria-label="화면 고르기"><button data-t="dash">🌈 대시보드</button><button data-t="am">📋 하루 일과</button><button data-t="kids">🥚 아이들</button><button data-t="home">🏠 우리집</button><button data-t="money">💰 가계부</button><button data-t="set">⚙️ 설정</button><button class="cmbtn" id="cmBtn" hidden>🚗 퇴근</button></nav>
 <header class="top">
   <div class="toprow">
     <div class="dtw"><div class="hmas" id="hMas" aria-hidden="true"></div><div><h1 id="today">오늘</h1><p>우리 가족 게시판</p></div><div class="bigclock" aria-label="지금 시각"><small id="ampm">오전</small><b id="hm">0:00</b></div></div>
@@ -174,6 +177,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .songs .tag2{font-size:12px;background:#3bb273;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
 
 </style>
+<div class="cmbar" id="cmBar" hidden></div>
 <main id="main">
   <section class="card dcard dwide" id="dCal" data-tab="dash" data-dk="cal" style="--hc:#3d8bfd">
     <h2><span id="calTitle">달력</span><span class="calnav"><button id="calPrev" aria-label="지난달">‹</button><button id="calToday">이번 달</button><button id="calNext" aria-label="다음달">›</button></span></h2>
@@ -232,7 +236,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="altwo"><div><span class="albig" id="amBig">7:45</span> <b>아침 알람</b> <small id="amDay"></small><br><span id="alEggs"></span></div>
       <div><span class="albig" id="prepBig">8:00</span> <b>잘 준비 알람</b><br><span>누르면 저녁 미션이 열려요</span></div>
       <div><span class="albig" id="pmBig">8:40</span> <b>잘 시간 알람</b> <small id="pmDay"></small><br><span>누르면 하루 미션 마감</span></div></div>
-    <div class="wkbox"><button id="wkBtn" class="armbtn" hidden>🛁 잘 준비 시작</button><p class="muted" id="wkInfo" hidden style="margin:4px 0 0;color:#5a4a3a"></p></div>
+    <div class="wkbox"><div class="wkrow"><button id="wkBtn" class="armbtn" hidden>🛁 잘 준비 시작</button><button id="wkReset" hidden>↺ 처음으로</button></div><p class="muted" id="wkInfo" hidden style="margin:4px 0 0;color:#5a4a3a"></p></div>
     <details id="schedBox"><summary>알람 시간 설정 (요일별)</summary>
       <table class="sched"><thead><tr><th>요일</th><th>아침</th><th>잘 준비</th><th>잘 시간</th></tr></thead><tbody id="schedRows"></tbody></table>
       <label class="row" style="align-items:center;margin-top:8px">유치원 출발 시간 (평일) <input type="time" id="depTime" style="flex:0 0 150px"></label>
@@ -280,6 +284,14 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
         <select id="evWho"></select>
         <button style="background:var(--sky);color:#fff">추가</button>
       </form>
+    </details>
+    <details id="noticeBox"><summary>📄 가정통신문 일정 넣기</summary>
+      <p class="muted" style="margin:8px 0 0">가정통신문 사진을 Claude에게 보내면 일정 파일을 만들어 줘요. 그 파일을 여기서 고르면 일정이 한 번에 들어가요.</p>
+      <label class="up" style="background:var(--sky);margin-top:8px">📄 일정 파일 고르기<input type="file" id="noticeFile" accept=".txt,text/plain" hidden></label>
+      <p class="muted" style="margin:6px 0 0">또는 코드를 붙여넣어도 돼요</p>
+      <textarea id="noticeIn" placeholder="FDEV1:..." style="width:100%;min-height:70px;margin-top:6px;border-radius:12px;border:1px solid var(--line);padding:10px;font:13px monospace;background:var(--card);color:var(--ink)"></textarea>
+      <button id="noticeBtn" style="margin-top:6px">코드로 넣기</button>
+      <p class="muted" id="noticeMsg" style="margin:6px 0 0"></p>
     </details>
   </section>
 
@@ -494,7 +506,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="row"><button id="setWx">날씨 지역 바꾸기</button></div>
     <div class="verbox"><div><b>현재 버전</b> <span id="verNow"></span></div><div class="muted" id="verMsg">새 버전을 확인하는 중…</div>
       <div class="row"><button id="verCheck">업데이트 확인</button><button id="verReload">지금 새로고침</button></div></div>
-    <p class="muted" style="margin:0">모든 내용은 이 아이패드 안에만 저장돼요. 사파리 기록을 지우기 전이나 가끔 한 번씩 백업 코드를 만들어 카톡 나와의 채팅 같은 곳에 보관해 두세요. (사진은 백업에 포함되지 않아요)</p>
+    <div class="acct"><span>🔐 <b id="acctMail"></b>로 로그인됨</span><button id="logoutBtn">로그아웃</button></div>
+    <label class="mainlb"><input type="checkbox" id="mainDev"> 이 기기는 <b>거실 아이패드</b>예요 <span class="muted">(밤 12시 미션 자동 마감 · 퇴근 알림 목소리 담당. 한 대에만 켜주세요)</span></label>
+    <p class="muted" style="margin:0">글자 내용(일정·미션·가계부 등)은 우리 가족 파이어베이스에 저장돼서 아이패드와 폰에서 같이 보여요. <b>사진과 알람 노래는 올린 기기 안에만</b> 저장돼요. 가끔 백업 코드를 만들어 보관해 두면 더 안전해요.</p>
     <div class="row"><button id="editSet">가족 정보 고치기</button><button id="mkBackup">백업 코드 만들기</button><button id="copyBackup" hidden>코드 복사</button></div>
     <textarea id="backupOut" readonly hidden style="width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);padding:10px;font:13px monospace;background:var(--soft);color:var(--ink)"></textarea>
     <details><summary>백업 코드로 되돌리기</summary>
@@ -705,6 +719,33 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 #ruleStat{font:400 17px Jua,sans-serif}
 .cday.hol .n{color:#e5484d}.choli{font-size:12px;line-height:1.4;font-weight:700;color:#fff;background:#e5484d;border-radius:4px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .holli{background:#ffeceb!important}
+.cmbtn{margin-left:8px;background:#fff6d6!important;border-color:#e0a800!important}
+.cmbar{position:sticky;top:58px;z-index:9;max-width:1280px;margin:8px auto 0;padding:10px 16px;background:#fff6d6;border:3px solid #ffcf3f;border-radius:16px;box-shadow:0 3px 0 #ffcf3f;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 22px Jua,sans-serif;color:var(--navy)}
+.cmbar[hidden]{display:none}
+.cmbar small{font-size:16px;color:var(--sub)}.cmbar button{min-height:38px;font-size:15px;background:#fff}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 12px}.acct button{min-height:38px}
+.mainlb{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}.mainlb input{width:24px;min-height:24px;flex:none}
+/* ===== 폰 화면 ===== */
+@media (max-width:700px){
+  .tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:8px 8px 6px;gap:6px;-webkit-overflow-scrolling:touch}
+  .tabs button{font-size:15px;min-height:38px;padding:0 12px;flex:none;box-shadow:0 2px 0 var(--navy)}
+  .tabs .cmbtn{order:-1;margin-left:0}
+  .top{padding:8px 12px 30px}.toprow{gap:8px}
+  .hmas span{width:48px;height:48px;margin-right:-8px}
+  .top h1{font-size:18px}.bigclock small{font-size:16px}
+  .bigclock b{font-size:52px;-webkit-text-stroke:2px var(--navy);text-shadow:3px 4px 0 var(--navy)}
+  .toprow>.wxw{flex:1 1 100%}
+  .wxw .wxhours{display:none}
+  .cmbar{top:52px;margin:6px 8px 0;font-size:17px;padding:8px 12px}.cmbar small{font-size:13px}
+  main{padding:10px 8px 40px!important;gap:10px!important;grid-template-columns:1fr!important}
+  body[data-tab=dash] main{grid-template-columns:1fr!important}.dwide{grid-column:auto!important}
+  .card{padding:14px 12px;border-radius:16px}.card h2{font-size:20px}
+  .cday{min-height:52px;padding:2px}.cday .n{font-size:14px;width:22px;height:22px}
+  .cev,.cddy,.choli{font-size:9.5px}.cmore{font-size:9px}
+  .sch2{grid-template-columns:1fr}
+  .cfbox{margin-top:4vh}
+}
+
 .cday.today .n{color:#fff!important}
 .stkimg{width:100%;height:100%;object-fit:contain;display:block}
 .stkgone{display:grid;place-items:center;width:100%;height:100%;font:400 28px Jua,sans-serif;color:var(--sub)}
@@ -719,8 +760,8 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .myit b{display:block;font:400 17px Jua,sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .myit .x{position:absolute;right:2px;top:2px;background:#fff;border-radius:50%}
 </style>
-<script src="monsters.js?v=2026.12.13-4"></script>
-<script src="mascots.js?v=2026.12.13-4"></script>
+<script src="monsters.js?v=2026.12.13-6"></script>
+<script src="mascots.js?v=2026.12.13-6"></script>
 
 <script>
 {
@@ -1121,7 +1162,7 @@ function saveAlarm(md){const body={...ad[md]},day=alarmDay;if(db)alarmSave=alarm
 
 /* 음성: 기기 안의 한국어 목소리 중 고르기 */
 const VK='fd:voice';
-let vcfg={uri:'',rate:.9,pitch:1};try{vcfg={...vcfg,...(JSON.parse(localStorage.getItem(VK)||'{}')||{})}}catch(e){}
+let vcfg={uri:'',rate:.95,pitch:1};try{vcfg={...vcfg,...(JSON.parse(localStorage.getItem(VK)||'{}')||{})}}catch(e){}
 const koVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return[]}};
 const isHQ=v=>/enhanced|premium|향상|고품질|siri/i.test(v.name+' '+v.voiceURI);
 function pickVoice(){const vs=koVoices();return vs.find(v=>v.voiceURI===vcfg.uri)||vs.find(isHQ)||vs.find(v=>/yuna|유나/i.test(v.name))||vs[0]||null}
@@ -1220,11 +1261,19 @@ function nextAlarmText(){const x=MDS.map(nextAlarm).filter(Boolean).sort((a,b)=>
 function armUI(){const b=$('armBtn');b.classList.toggle('on',armed);b.textContent=armed?'✅ 알람 켜짐 (누르면 끄기)':'🔔 알람 켜두기';
   $('alStat').textContent=armed?`다음 알람: ${nextAlarmText()} · 이 화면을 켜둔 채로 두세요. 새로고침하면 다시 켜야 해요.`:'거실 아이패드에서 한 번 눌러두면 아침·저녁 알람이 모두 울려요. 화면은 켜둔 채로 두셔야 해요.'}
 $('armBtn').onclick=()=>{armed=!armed;if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요.')}else{if(ringing){ringing=false;stopMusic();hideRing()}stopSpeak();}armUI()};
-function manualRing(md){ensureAudio();al[md]={...al[md],man:Date.now()};ad[md]={...ad[md],...al[md]};saveAlarm(md);startRing(md);renderWeekendBtn()}
+function manualRing(md){ensureAudio();al[md]={...al[md],man:Date.now()};ad[md]={...ad[md],...al[md]};saveAlarm(md);if(window.FD.isMain())startRing(md);else toast('<span>🔔 거실 아이패드에서 알람이 울려요</span>');renderWeekendBtn()}
 function renderWeekendBtn(){const b=$('wkBtn');if(!b)return;const wk=!isWd(new Date());b.hidden=!wk;$('wkInfo').hidden=!wk;if(!wk)return;
   const prepOn=!!ad.prep.man,pmOn=!!ad.pm.man;b.textContent=!prepOn?'🛁 잘 준비 시작':!pmOn?'🌙 이제 자러 가기':'✅ 오늘 저녁 알람 끝';b.disabled=prepOn&&pmOn;
+  $('wkReset').hidden=!(prepOn||pmOn);
   $('wkInfo').textContent=!prepOn?'주말에는 정해진 시간이 없어요. 누르면 잘 준비 알람이 울려요.':!pmOn?'한 번 더 누르면 잘 시간 알람이 울려요.':'오늘 저녁 알람을 모두 울렸어요.'}
-$('wkBtn').onclick=()=>{if(!ad.prep.man)manualRing('prep');else if(!ad.pm.man)manualRing('pm')};
+function wkAsk(html,yes,act){$('cfBox').innerHTML=`<h3>${html}</h3><div class="row" style="justify-content:center"><button class="go" data-wk="${act}">${yes}</button><button data-wk="no">아니요</button></div>`;$('cfOv').classList.add('show')}
+$('wkBtn').onclick=()=>{if(!ad.prep.man)wkAsk('지금 잘 준비 알람을<br>울릴까요?','🛁 울리기','prep');else if(!ad.pm.man)manualRing('pm')};
+$('wkReset').onclick=()=>wkAsk('정말 처음으로<br>돌릴까요?','↺ 처음으로','reset');
+$('cfBox').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;$('cfOv').classList.remove('show');const a=b.dataset.wk;
+  if(a==='prep'){ensureAudio();manualRing('prep')}
+  else if(a==='reset'){if(ringing&&(mode==='prep'||mode==='pm')){ringing=false;stopMusic();stopSpeak();hideRing()}
+    for(const md of['prep','pm']){al[md]={};ad[md]={};const day=alarmDay;if(db)alarmSave=alarmSave.then(()=>db.doc(AL[md].col+'/'+day).set({})).catch(fail)}
+    renderWeekendBtn();renderRing();toast('<span>↺ 오늘 저녁 알람을 처음으로 돌렸어요</span>')}});
 function preview(md){ensureAudio();if(musicOn)stopMusic();startMusic(md);const save=ad[md];ad[md]={};const line=phaseLine(3,md);ad[md]=save;speak(line);
   const s=songFor(nextRingDate(md),md);toast(`<span>🔊 ${md==='pm'?'잘 시간':md==='prep'?'잘 준비':'아침'} 알람 미리 듣기 (12초)${s?' · '+esc(s.name):''}</span>`);prevT=setTimeout(()=>{if(!ringing)stopMusic()},12000)}
 $('testBtn').onclick=()=>preview('am');$('testPm').onclick=()=>preview('pm');$('testPrep').onclick=()=>preview('prep');
@@ -1241,7 +1290,7 @@ function tick(){
     const sched=armed&&slot(now,md).on&&now>=st&&now-st<win&&armedAt<st.getTime();
     const manual=!!man&&Date.now()-man<3*3600e3&&!(md==='prep'&&ad.pm.man&&ad.pm.man>man);
     const should=(sched||manual)&&!ad[md].off&&remaining(md).length>0;
-    if(should&&!ringing)startRing(md);
+    if(should&&!ringing&&window.FD.isMain())startRing(md);
     if(ringing&&mode===md&&!should&&remaining(md).length){ringing=false;stopMusic();hideRing()}
   }
   if(ringing){const p=mode==='am'?phaseOf(now):0;if(p!==lastPhase||Date.now()-lastSpeak>60000){lastPhase=p;speak(phaseLine(p))}}
@@ -1268,10 +1317,10 @@ function renderCountdown(){
 }
 
 $('editSet').onclick=()=>window.FD.editSettings();
-$('mkBackup').onclick=()=>{const o=$('backupOut');o.value=window.FD.backup();o.hidden=false;$('copyBackup').hidden=false;o.select()};
+$('mkBackup').onclick=async()=>{const o=$('backupOut');o.value='만드는 중…';o.hidden=false;try{o.value=await window.FD.backup();$('copyBackup').hidden=false;o.select()}catch(e){o.value='백업을 만들지 못했어요: '+(e.code||e.message)}};
 $('copyBackup').onclick=async()=>{const o=$('backupOut');try{await navigator.clipboard.writeText(o.value);toast('<span>백업 코드를 복사했어요</span>')}catch(e){o.select();toast('<span>코드를 길게 눌러 복사해 주세요</span>')}};
 let rsArm=false;$('restoreBtn').onclick=()=>{const v=$('backupIn').value.trim();if(!v)return;if(!rsArm){rsArm=true;$('restoreBtn').textContent='한 번 더 누르면 되돌려요';setTimeout(()=>{rsArm=false;$('restoreBtn').textContent='되돌리기 (지금 내용이 바뀌어요)'},3000);return}
-  try{window.FD.restore(v)}catch(e){$('fdMsg').hidden=false;$('fdMsg').textContent='백업 코드가 올바르지 않아요'}};
+  window.FD.restore(v).catch(e=>{$('fdMsg').hidden=false;$('fdMsg').textContent='백업 코드가 올바르지 않아요'})};
 
 /* ---------- 가계부 ---------- */
 const LG_OUT=['식비','외식','생활용품','아이(유치원·학원)','교통·주유','의료','경조사','고정비','기타'],LG_IN=['월급','부수입','기타수입'];
@@ -1442,7 +1491,7 @@ async function closeDay(day,kid,silent){
   closed[kid]=r;const body={...cur,closed};if(day===msDay)msChk=body;await ref.set(body);
   if(r.egg&&!pre)addStar(kid,1);renderMs();return r}
 async function autoClose(){
-  if(!db||!msCfg)return;const lines=[];
+  if(!db||!msCfg||!window.FD.isMain())return;const lines=[];
   for(let i=1;i<=3;i++){const d=new Date();d.setDate(d.getDate()-i);const day=ymd(d);const snap=await db.doc('mchk/'+day).get();if(!snap.exists)continue;
     const cl=snap.data().closed||{};for(const k of KIDS){if(cl[k.id])continue;const r=await closeDay(day,k.id,true);if(r&&i===1)lines.push(`${k.name} ${r.done}/${r.total}${r.egg?' 선물 상자 1개 받음':''}`)}}
   if(lines.length)lss('fd:lastclose',{day:ymd(new Date()),text:'어젯밤 자동 마감: '+lines.join(' · ')});renderMs()}
@@ -1753,13 +1802,55 @@ function renderDash(){if(!DASH_ON)return;for(const f of [renderCal,renderSch,ren
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showTab(b.dataset.go)});
 setInterval(()=>{watchDMeal();renderDash()},300000);
 
-function fail(e){if(e&&e.code==='invalid_argument')$('status').textContent='수정 권한이 없어서 저장되지 않았어요';else if(e&&e.code==='quota_exceeded')$('status').textContent='저장 공간이 가득 찼어요. 오래된 항목을 지워주세요';else $('status').textContent='연결이 잠시 불안정해요. 다시 시도해 주세요';}
+/* ---------- 로그인 정보 · 거실 아이패드 ---------- */
+$('logoutBtn').onclick=()=>{if(confirm('로그아웃할까요? 다시 쓰려면 구글로 로그인해야 해요.'))window.FD.signOut()};
+$('mainDev').checked=window.FD.isMain();
+$('mainDev').addEventListener('change',e=>{window.FD.setMain(e.target.checked);renderCommute();toast(`<span>${e.target.checked?'이 기기를 거실 아이패드로 정했어요':'거실 아이패드 표시를 껐어요'}</span>`)});
+
+/* ---------- 가정통신문 일정 파일 (FDEV1) ---------- */
+function decodeEv(code){const raw=String(code||'');const j=raw.indexOf('{');
+  if(j>=0&&raw.indexOf('FDEV1')<0)return JSON.parse(raw.slice(j,raw.lastIndexOf('}')+1));
+  const i=raw.indexOf('FDEV1');let s=i>=0?raw.slice(i+5):raw;s=s.replace(/[^A-Za-z0-9+/=]/g,'').replace(/^=+/,'');
+  const bin=atob(s);const bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+  return JSON.parse(new TextDecoder('utf-8').decode(bytes))}
+async function importNotice(text){if(!db)return;let o;try{o=decodeEv(text);if(!o||!Array.isArray(o.events))throw 0}catch(e){$('noticeMsg').textContent='일정 파일을 읽지 못했어요. Claude가 보내준 파일로 다시 해보세요.';return}
+  let added=0,skip=0;
+  for(const x of o.events){if(!x||!x.title||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')){skip++;continue}
+    const b=evBody(x.title,x.date,x.end||'',x.time||'',x.who||'가족');
+    if(events.some(e=>e.title===b.title&&e.date===b.date)){skip++;continue}
+    try{await db.collection('events').add(b);added++}catch(err){fail(err)}}
+  $('noticeMsg').textContent=`${added}개 일정을 넣었어요${skip?` (이미 있거나 읽을 수 없는 ${skip}개는 건너뛰었어요)`:''}.`;$('noticeIn').value=''}
+$('noticeBtn').onclick=()=>importNotice($('noticeIn').value);
+$('noticeFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('noticeMsg').textContent='파일을 읽는 중…';try{importNotice(await f.text())}catch(err){$('noticeMsg').textContent='파일을 읽지 못했어요.'}});
+
+/* ---------- 퇴근 알림 ---------- */
+let commute=null,cmUnsub=null,cmDay='',cmSpoken=0;
+function watchCommute(){const day=ymd(new Date());if(!db||day===cmDay)return;cmDay=day;if(cmUnsub)cmUnsub();
+  cmUnsub=db.doc('commute/'+day).onSnapshot(s=>{commute=s.exists?{...s.data()}:null;renderCommute()},fail)}
+function renderCommute(){const main=window.FD.isMain(),bar=$('cmBar'),btn=$('cmBtn');btn.hidden=main||window.FD.user()!=='ahgudwnns@gmail.com';
+  const c=commute,now=Date.now();if(!cmSpoken)cmSpoken=lsg('fd:cmspoken')||0;
+  if(!c||!c.t||now>c.t+(c.mins||40)*60000+30*60000){bar.hidden=true;btn.textContent='🚗 퇴근';return}
+  const eta=new Date(c.t+(c.mins||40)*60000),left=Math.round((eta-now)/60000);
+  const etaTxt=`${eta.getHours()<12?'오전':'오후'} ${eta.getHours()%12||12}:${pad(eta.getMinutes())}`;
+  bar.hidden=false;bar.innerHTML=`<span>🚗 <b>${esc(c.by||'아빠')} 퇴근!</b> ${etaTxt}쯤 도착해요 <small>${left>0?`· ${left}분 남음`:'· 곧 도착!'}</small></span>${main?'':'<button id="cmCancel">알림 취소</button>'}`;
+  btn.textContent='🚗 퇴근 알림 보냄';
+  if(main&&c.t!==cmSpoken&&now-c.t<20*60000){cmSpoken=c.t;lss('fd:cmspoken',c.t);ensureAudio();speak(`${c.by||'아빠'}가 퇴근했어요! ${eta.getHours()%12||12}시 ${eta.getMinutes()?eta.getMinutes()+'분':''}쯤 도착해요.`)}}
+$('cmBtn').onclick=()=>{const def=Number(lsg('fd:cmmins'))||40;
+  $('cfBox').innerHTML=`<h3>🚗 퇴근 알림을 보낼까요?</h3><p class="egghint" style="color:var(--sub)">집까지 걸리는 시간</p>
+   <div class="rulepick" style="flex-direction:row;flex-wrap:wrap;justify-content:center">${[20,30,40,50,60,80].map(m=>`<button data-cm="${m}" style="flex:0 0 30%;${m===def?'border:3px solid var(--sky)':''}">${m}분</button>`).join('')}</div>
+   <div class="row" style="justify-content:center;margin-top:8px"><button id="cfNo">취소</button></div>`;$('cfOv').classList.add('show')};
+$('cfBox').addEventListener('click',async e=>{const b=e.target.closest('[data-cm]');if(!b||!db)return;$('cfOv').classList.remove('show');const mins=Number(b.dataset.cm);lss('fd:cmmins',mins);
+  const body={t:Date.now(),mins,by:'아빠'};commute=body;renderCommute();try{await db.doc('commute/'+ymd(new Date())).set(body);toast('<span>🚗 퇴근 알림을 보냈어요</span>')}catch(err){fail(err)}});
+$('cmBar').addEventListener('click',async e=>{if(!e.target.closest('#cmCancel')||!db)return;try{await db.doc('commute/'+ymd(new Date())).delete();toast('<span>퇴근 알림을 취소했어요</span>')}catch(err){fail(err)}});
+setInterval(()=>{watchCommute();renderCommute()},30000);
+
+function fail(e){if(e&&e.code==='permission-denied'){$('status').textContent='저장 권한이 없어요. 엄마·아빠 계정으로 로그인했는지 확인해 주세요';return}if(e&&e.code==='invalid_argument')$('status').textContent='수정 권한이 없어서 저장되지 않았어요';else if(e&&e.code==='quota_exceeded')$('status').textContent='저장 공간이 가득 찼어요. 오래된 항목을 지워주세요';else $('status').textContent='연결이 잠시 불안정해요. 다시 시도해 주세요';}
 const rows=snap=>snap.docs.map(d=>({...d.data(),_id:d.id}));
 
 DASH_ON=true;renderDdays();renderEvents();renderKids();renderShop();watchMeal();renderDash();
 const loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 연결이 늦어지고 있어요. 잠시만요…'},10000);
 (async()=>{
-  db=await claude.use('db');
+  db=await claude.use('db');$('acctMail').textContent=window.FD.user()||'';
   if(!db){clearTimeout(loadTimer);$('status').textContent='로그인하면 가족과 함께 저장하고 볼 수 있어요';return}
   claude.use('assets').then(a=>{assets=a;if(!a)$('upLabel').style.display='none'});
   const ok=s=>{if(!s.metadata.fromCache){gotData=true;clearTimeout(loadTimer);$('status').textContent=''}};
@@ -1770,7 +1861,7 @@ const loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 �
   db.collection('shop').onSnapshot(s=>{shop=rows(s);renderShop();ok(s)},fail);
   db.collection('ddays').onSnapshot(s=>{ddays=rows(s);renderDdays();ok(s)},fail);
   db.collection('photos').onSnapshot(s=>{photos=rows(s);renderPhotos();ok(s)},fail);
-  watchMeal();alarmDay=alarmDay||ymd(new Date());subscribeAlarm(alarmDay);startLedger();db.collection('songs').onSnapshot(s=>{songs=rows(s);renderSongs()},fail);startMissions();startSched();watchDMeal();
+  watchMeal();alarmDay=alarmDay||ymd(new Date());subscribeAlarm(alarmDay);startLedger();db.collection('songs').onSnapshot(s=>{songs=rows(s);renderSongs()},fail);startMissions();startSched();watchDMeal();watchCommute();
   for(const k of KIDS){db.doc('partner/'+k.id).onSnapshot(s=>{const d=s.exists?s.data():{};partners={...partners,[k.id]:(d&&(d.m!=null||d.c!=null))?d:null};renderKids();if(msCfg)renderMs()},fail);
     db.doc('evob/'+k.id).onSnapshot(s=>{evob={...evob,[k.id]:s.exists?{...s.data()}:{}}},fail);
     db.doc('strikes/'+k.id).onSnapshot(s=>{strikes={...strikes,[k.id]:s.exists?{...s.data()}:{n:0}};renderKids();if(((strikes[k.id]||{}).n|0)>=3)openPunish(k.id)},fail)}
