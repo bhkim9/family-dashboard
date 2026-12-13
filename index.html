@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script>window.FD_VER="2026.12.13-3";window.FD_VER_TXT="12월 13일 업데이트 (3단계 진화·선물 상자·파트너·규칙·공휴일)";</script>
-<script src="local-store.js?v=2026.12.13-3"></script>
+<script>window.FD_VER="2026.12.13-4";window.FD_VER_TXT="12월 13일 업데이트 (자연스러운 목소리)";</script>
+<script src="local-store.js?v=2026.12.13-4"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="우리 가족">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -719,8 +719,8 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .myit b{display:block;font:400 17px Jua,sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .myit .x{position:absolute;right:2px;top:2px;background:#fff;border-radius:50%}
 </style>
-<script src="monsters.js?v=2026.12.13-3"></script>
-<script src="mascots.js?v=2026.12.13-3"></script>
+<script src="monsters.js?v=2026.12.13-4"></script>
+<script src="mascots.js?v=2026.12.13-4"></script>
 
 <script>
 {
@@ -1121,15 +1121,32 @@ function saveAlarm(md){const body={...ad[md]},day=alarmDay;if(db)alarmSave=alarm
 
 /* 음성: 기기 안의 한국어 목소리 중 고르기 */
 const VK='fd:voice';
-let vcfg={uri:'',rate:.95,pitch:1};try{vcfg={...vcfg,...(JSON.parse(localStorage.getItem(VK)||'{}')||{})}}catch(e){}
+let vcfg={uri:'',rate:.9,pitch:1};try{vcfg={...vcfg,...(JSON.parse(localStorage.getItem(VK)||'{}')||{})}}catch(e){}
 const koVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return[]}};
 const isHQ=v=>/enhanced|premium|향상|고품질|siri/i.test(v.name+' '+v.voiceURI);
 function pickVoice(){const vs=koVoices();return vs.find(v=>v.voiceURI===vcfg.uri)||vs.find(isHQ)||vs.find(v=>/yuna|유나/i.test(v.name))||vs[0]||null}
+/* 자연스럽게: 마디마다 끊어 읽고 잠깐 쉬기 (이름 뒤 0.5초 · 쉼표·~ 0.3초 · 문장 끝 0.45초) */
+let spkTok=0;
+function speakParts(text){const calls=new Set(Object.values(window.FD.call||{}).map(c=>c.call));const parts=[];let buf='';
+  const push=(seg,p)=>{seg=seg.trim();if(seg)parts.push([seg,p]);else if(parts.length)parts[parts.length-1][1]=Math.max(parts[parts.length-1][1],p)};
+  for(const ch of String(text)){
+    if(ch===','||ch==='~'||ch==='，'){const name=buf.replace(/[^가-힣A-Za-z0-9]/g,'');push(buf+(ch==='~'?'':','),calls.has(name)?500:300);buf=''}
+    else if('.!?…'.includes(ch)){push(buf+ch,450);buf=''}
+    else buf+=ch}
+  push(buf,0);return parts}
+function stopSpeak(){spkTok++;try{speechSynthesis.cancel()}catch(e){}duck(false)}
 function speak(text,after){
   lastSpeak=Date.now();if(!('speechSynthesis' in window)){after&&after();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';const v=pickVoice();if(v)u.voice=v;u.rate=vcfg.rate;u.pitch=vcfg.pitch;u.volume=1;
-  u.onstart=()=>duck(true);u.onend=u.onerror=()=>{duck(false);after&&after()};speechSynthesis.speak(u)}catch(e){after&&after()}
-}
+  const tok=++spkTok;try{speechSynthesis.cancel()}catch(e){}
+  const parts=speakParts(text);if(!parts.length){after&&after();return}
+  duck(true);let i=0;
+  const done=()=>{if(tok!==spkTok)return;duck(false);after&&after()};
+  const next=()=>{if(tok!==spkTok)return;if(i>=parts.length){done();return}const[seg,pause]=parts[i++];
+    try{const u=new SpeechSynthesisUtterance(seg);u.lang='ko-KR';const v=pickVoice();if(v)u.voice=v;u.rate=vcfg.rate;u.pitch=vcfg.pitch;u.volume=1;
+      let fired=false;const go=()=>{if(fired)return;fired=true;clearTimeout(guardT);setTimeout(next,pause)};
+      const guardT=setTimeout(go,Math.max(3500,seg.length*450/Math.max(.5,vcfg.rate)));
+      u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch(e){done()}};
+  next()}
 function fillVoices(){const vs=koVoices().sort((a,b)=>isHQ(b)-isHQ(a)),cur=pickVoice();
   $('vSel').innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&cur.voiceURI===v.voiceURI?' selected':''}>${esc(v.name)}${isHQ(v)?' (고품질)':''}</option>`).join(''):'<option value="">한국어 목소리를 찾지 못했어요</option>';
   $('vInfo').textContent=vs.some(isHQ)?'고품질 목소리가 있어요. (고품질) 표시된 걸 골라보세요.':'이 화면에서 쓸 수 있는 고품질 목소리가 없어요. 아이패드 설정에서 받은 목소리가 웹페이지에는 안 나올 수 있어요.';
@@ -1202,7 +1219,7 @@ function nextAlarm(md){const n=new Date();for(let i=0;i<8;i++){const d=new Date(
 function nextAlarmText(){const x=MDS.map(nextAlarm).filter(Boolean).sort((a,b)=>a.s-b.s)[0];if(!x)return'';return(x.i===0?'오늘':x.i===1?'내일':W[x.d.getDay()]+'요일')+' '+clock12(x.s)}
 function armUI(){const b=$('armBtn');b.classList.toggle('on',armed);b.textContent=armed?'✅ 알람 켜짐 (누르면 끄기)':'🔔 알람 켜두기';
   $('alStat').textContent=armed?`다음 알람: ${nextAlarmText()} · 이 화면을 켜둔 채로 두세요. 새로고침하면 다시 켜야 해요.`:'거실 아이패드에서 한 번 눌러두면 아침·저녁 알람이 모두 울려요. 화면은 켜둔 채로 두셔야 해요.'}
-$('armBtn').onclick=()=>{armed=!armed;if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요.')}else{if(ringing){ringing=false;stopMusic();hideRing()}try{speechSynthesis.cancel()}catch(e){}}armUI()};
+$('armBtn').onclick=()=>{armed=!armed;if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요.')}else{if(ringing){ringing=false;stopMusic();hideRing()}stopSpeak();}armUI()};
 function manualRing(md){ensureAudio();al[md]={...al[md],man:Date.now()};ad[md]={...ad[md],...al[md]};saveAlarm(md);startRing(md);renderWeekendBtn()}
 function renderWeekendBtn(){const b=$('wkBtn');if(!b)return;const wk=!isWd(new Date());b.hidden=!wk;$('wkInfo').hidden=!wk;if(!wk)return;
   const prepOn=!!ad.prep.man,pmOn=!!ad.pm.man;b.textContent=!prepOn?'🛁 잘 준비 시작':!pmOn?'🌙 이제 자러 가기':'✅ 오늘 저녁 알람 끝';b.disabled=prepOn&&pmOn;
@@ -1213,7 +1230,7 @@ function preview(md){ensureAudio();if(musicOn)stopMusic();startMusic(md);const s
 $('testBtn').onclick=()=>preview('am');$('testPm').onclick=()=>preview('pm');$('testPrep').onclick=()=>preview('prep');
 $('stopBtn').onclick=()=>{if(!stopArm){stopArm=true;$('stopBtn').textContent='한 번 더 누르면 오늘 알람을 꺼요';setTimeout(()=>{stopArm=false;$('stopBtn').textContent='오늘 알람 끄기 (부모용)'},3000);return}
   stopArm=false;$('stopBtn').textContent='오늘 알람 끄기 (부모용)';al[mode].off=true;ad[mode]={...ad[mode],...al[mode]};saveAlarm(mode);
-  try{speechSynthesis.cancel()}catch(e){}ringing=false;stopMusic();hideRing()};
+  stopSpeak();ringing=false;stopMusic();hideRing()};
 let lastClockMin=-1;
 function tick(){
   const now=new Date(),day=ymd(now);
