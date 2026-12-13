@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script>window.FD_VER="2026.12.14-1";window.FD_VER_TXT="12월 14일 업데이트 (포켓몬·몬스터볼)";</script>
+<script>window.FD_VER="2026.12.14-4";window.FD_VER_TXT="12월 14일 업데이트 (까만 화면·잠금 후 바로 실행)";</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="local-store.js?v=2026.12.13-6"></script>
+<script src="local-store.js?v=2026.12.14-4"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="우리 가족">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -206,7 +206,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div id="dMsBody"></div>
   </section>
   <section class="card dcard" id="dKid" data-tab="dash" data-dk="kids" style="--hc:#ffc531">
-    <h2>파트너와 포켓몬볼 <button class="dgo" data-go="kids">아이들 ›</button></h2>
+    <h2>파트너와 선물 상자 <button class="dgo" data-go="kids">아이들 ›</button></h2>
     <div id="dKidBody"></div>
   </section>
   <section class="card dcard" id="dDd" data-tab="dash" data-dk="dd" style="--hc:#ff9f1c">
@@ -240,7 +240,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <details id="schedBox"><summary>알람 시간 설정 (요일별)</summary>
       <table class="sched"><thead><tr><th>요일</th><th>아침</th><th>잘 준비</th><th>잘 시간</th></tr></thead><tbody id="schedRows"></tbody></table>
       <label class="row" style="align-items:center;margin-top:8px">유치원 출발 시간 (평일) <input type="time" id="depTime" style="flex:0 0 150px"></label>
-      <p class="muted" style="margin:4px 0 0;color:#5a4a3a">아침 알람 시간부터 5분 안에 누르면 포켓몬볼 3개, 10분 안에 2개, 15분 안에 1개예요.</p>
+      <p class="muted" style="margin:4px 0 0;color:#5a4a3a">아침 알람 시간부터 5분 안에 누르면 선물 상자 3개, 10분 안에 2개, 15분 안에 1개예요.</p>
     </details>
     <div class="alrow">
       <button class="armbtn" id="armBtn">🔔 알람 켜두기</button>
@@ -483,8 +483,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
   </section>
   <section class="card wide" id="myStk" data-tab="set" style="--hc:#ff5fa2">
     <h2>내 스티커 <small class="muted" id="myCount"></small></h2>
-    <label style="display:flex;align-items:center;gap:10px;font:400 19px Jua,sans-serif"><input type="checkbox" id="myOnly" style="width:26px;min-height:26px;flex:none"> 포켓몬볼를 열면 내 스티커만 나오게 하기</label>
-    <p class="muted" style="margin:0">끄면 포켓몬이 나와요. 이미 모은 스티커와 포켓몬는 그대로 남아요.</p>
+    <label style="display:flex;align-items:center;gap:10px;font:400 19px Jua,sans-serif"><input type="checkbox" id="myOnly" style="width:26px;min-height:26px;flex:none"> 선물 상자를 열면 내 스티커만 나오게 하기</label>
+    <p class="muted" style="margin:0">끄면 기본 포켓몬이 나와요. 이미 모은 스티커와 포켓몬은 그대로 남아요.</p>
     <form id="myForm" class="row"><input id="myName" placeholder="스티커 이름" required><input id="myUrl" placeholder="그림 주소 (https://로 시작)" required autocomplete="off" autocapitalize="off" spellcheck="false"><button style="background:var(--sky);color:#fff">추가</button></form>
     <div class="myprev" id="myPrev" hidden></div>
     <p class="muted" id="myMsg" style="margin:0"></p>
@@ -602,7 +602,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 <div class="ov ring" id="ringOv" role="dialog" aria-label="알람">
   <div style="font:400 22px Jua,sans-serif" id="ringTitle">좋은 아침!</div>
   <h1 id="ringClock">7:45</h1>
-  <div class="msg" id="ringMsg">지금 오면 포켓몬볼 3개!</div>
+  <div class="msg" id="ringMsg">지금 오면 선물 상자 3개!</div>
   <div class="kb" id="ringKids"></div>
   <button class="stopbtn" id="stopBtn">오늘 알람 끄기 (부모용)</button>
 </div>
@@ -623,7 +623,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     <div class="dex" id="dexGrid"></div>
   </div>
 </div>
-<div class="ov eggov" id="eggOv" role="dialog" aria-label="포켓몬볼 열기"><div class="eggbox" id="eggBox"></div></div>
+<div class="ov eggov" id="eggOv" role="dialog" aria-label="선물 상자 열기"><div class="eggbox" id="eggBox"></div></div>
 <div class="ov adultov" id="adultOv" role="dialog" aria-label="부모 확인"><div class="adbox">
   <div class="muted" id="adMsg">부모님만 열 수 있어요</div><div class="adq" id="adQ"></div><div class="adin" id="adIn"></div>
   <div class="adpad" id="adPad"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="back">←</button><button data-v="0">0</button><button data-v="ok" class="ok">확인</button></div>
@@ -722,7 +722,10 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .cmbtn{margin-left:8px;background:#fff6d6!important;border-color:#e0a800!important}
 .cmbar{position:sticky;top:58px;z-index:9;max-width:1280px;margin:8px auto 0;padding:10px 16px;background:#fff6d6;border:3px solid #ffcf3f;border-radius:16px;box-shadow:0 3px 0 #ffcf3f;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 22px Jua,sans-serif;color:var(--navy)}
 .cmbar[hidden]{display:none}
-.cmbar small{font-size:16px;color:var(--sub)}.cmbar button{min-height:38px;font-size:15px;background:#fff}
+.cmbar small{font-size:16px;color:var(--sub)}.cmbar button{min-height:38px;font-size:15px;background:#fff}.cmbtns{display:flex;gap:6px;flex:none}
+#blackOv{position:fixed;inset:0;z-index:99;background:#000;cursor:none}#blackOv[hidden]{display:none}
+#rearmOv{position:fixed;inset:0;z-index:90;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center}
+#rearmOv .rearmbox{background:#fff;border-radius:28px;padding:30px 40px;text-align:center;border:4px solid #ffcf3f;box-shadow:0 5px 0 #ffcf3f;color:var(--navy)}#rearmOv h2{font:400 34px Jua,sans-serif;margin:6px 0}#rearmOv p{margin:0;color:var(--sub)}
 .acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 12px}.acct button{min-height:38px}
 .mainlb{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}.mainlb input{width:24px;min-height:24px;flex:none}
 /* ===== 폰 화면 ===== */
@@ -760,28 +763,8 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .myit b{display:block;font:400 17px Jua,sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .myit .x{position:absolute;right:2px;top:2px;background:#fff;border-radius:50%}
 </style>
-<script src="pokemon.js?v=2026.12.14-1"></script>
-<script>
-/* 포켓몬 데이터와 기존 스티커북/도감 기능 연결 어댑터 */
-(function(){
-  const P=window.MONSTERS;
-  if(!P||!Array.isArray(P.list)||!P.list.length)return;
-  const byId=new Map(P.list.map((p,i)=>[i+1,p]));
-  const chains=P.list.map((p,i)=>{
-    const ids=[i+1],seen=new Set(ids);let cur=i+1;
-    while(true){const q=byId.get(cur),next=Number(q&&q.evo)||cur;if(next===cur||seen.has(next)||!byId.has(next))break;ids.push(next);seen.add(next);cur=next;}
-    return ids;
-  });
-  const roots=P.list.map((p,i)=>i).filter(i=>!P.list.some((q,j)=>j!==i&&Number(q.evo)===i+1));
-  const list=roots.map(i=>{const p=P.list[i],chain=chains[i];return {...p,i,st:chain.length,chain,g:p.g||'n',ec:p.ec||'#8fc8c2',e:p.e||((p.types||[]).join(' · ')),d:p.d||'포켓몬 친구예요!'};});
-  const dex=[];list.forEach(m=>{for(let stage=0;stage<m.st;stage++)dex.push({m:m.i,s:stage});});
-  function nameOf(i,stage=0){const m=list[i];if(!m)return '';const id=m.chain[Math.max(0,Math.min(m.st-1,stage|0))];return (byId.get(id)||{}).n||m.n;}
-  function draw(i,opt={}){const m=list[i];if(!m)return '';const id=m.chain[Math.max(0,Math.min(m.st-1,opt.stage|0))]||i+1;const shiny=opt.shiny?'filter:hue-rotate(38deg) saturate(1.35);':'';const src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png';return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${nameOf(i,opt.stage||0)}"><image href="${src}" x="4" y="4" width="112" height="112" preserveAspectRatio="xMidYMid meet" style="${shiny}"/></svg>`;}
-  const normal=list.filter(x=>x.g!=='r').map(x=>x.i),rare=list.filter(x=>x.g==='r').map(x=>x.i);
-  window.MONSTERS={count:list.length,list,normal,rare,dex,dexCount:dex.length,draw,nameOf,maxStage:i=>Math.max(0,(list[i]?.st||1)-1)};
-})();
-</script>
-<script src="mascots.js?v=2026.12.14-1"></script>
+<script src="monsters.js?v=2026.12.14-pokemon1"></script>
+<script src="mascots.js?v=2026.12.14-4"></script>
 
 <script>
 {
@@ -840,11 +823,11 @@ function renderEvents(){
 }
 
 /* ---------- 칭찬 스티커 ---------- */
-/* ---------- 포켓몬: 포켓몬볼을 열면 랜덤 포켓몬 · 같은 포켓몬 2장 → 2단계, 3장 → 3단계 ---------- */
+/* ---------- 포켓몬: 선물 상자를 열면 랜덤 포켓몬 · 같은 포켓몬 2장 → 2단계, 3장 → 3단계 ---------- */
 const BOOK=50,MON=window.MONSTERS||{count:0,list:[],dex:[],dexCount:0,draw:()=>'',normal:[],rare:[],nameOf:()=>'',maxStage:()=>0};
 const RNAME={n:'일반',r:'레어',s:'반짝이'};
 let books={};  // books[kid] = [{n, s:[{m,r,e}]}]  e = 받을 때의 진화 단계(0·1·2)
-function kstate(k){const d=kidData[k]||{};if(d.v===2)return{eggs:Math.max(0,d.eggs|0),placed:Math.max(0,d.placed|0)};return{eggs:Math.max(0,Number(d.total??d.stars??0)||0),placed:0}}
+function kstate(k){const d=kidData[k]||{};if(d.v===2)return{eggs:Math.max(0,d.eggs|0),placed:books[k]?stickers(k).length:Math.max(0,d.placed|0)};return{eggs:Math.max(0,Number(d.total??d.stars??0)||0),placed:0}}
 function stickers(k){return(books[k]||[]).slice().sort((a,b)=>a.n-b.n).flatMap(b=>Array.isArray(b.s)?b.s:[])}
 const skey=s=>s.c!=null?'c'+s.c:s.m;
 function dexOf(k){const d={};for(const s of stickers(k)){const key=skey(s);const x=d[key]||(d[key]={n:0,shiny:false});x.n++;if(s.r==='s')x.shiny=true}return d}
@@ -864,7 +847,7 @@ const drawS=s=>s.c!=null?myImg(s.c):MON.draw(s.m,{stage:s.e|0,shiny:s.r==='s'});
 const batchim=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
 const eul=w=>w+(batchim(w)?'을':'를');
 
-/* ---------- 파트너: 고른 포켓몬가 루미·코코 대신 나와요 ---------- */
+/* ---------- 파트너: 고른 포켓몬이 루미·코코 대신 나와요 ---------- */
 let partners={},evob={},strikes={},rules=[];
 function partnerArt(k){const p=partners[k];if(!p)return null;
   if(p.c!=null)return myById(p.c)?myImg(p.c):null;
@@ -880,12 +863,12 @@ function renderKids(){
   return `<div class="kid"><div class="kidtop"><div class="av">${partnerArt(k.id)?kidArt(k.id):last?drawS(last):''}</div>
   <div><h3><span style="color:${k.color}">${k.name}</span><small>선물 ${Math.floor(st.placed/BOOK)}번</small></h3>
   <div class="cnt">${inBook} <small>/ 50칸 · 도감 ${dexHave(k.id)}/${dexTotal()}</small></div><div class="bar"><i style="width:${inBook*2}%"></i></div></div></div>
-  ${celebrate[k.id]?'<div class="reward">🎁 50칸 완성! 몬스터볼 받을 시간!</div>':''}
-  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`포켓몬볼 ${st.eggs}개 열기!`:'포켓몬볼가 없어요'}</span></button>
+  ${celebrate[k.id]?'<div class="reward">🎁 50칸 완성! 선물 받을 시간!</div>':''}
+  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`선물 상자 ${st.eggs}개 열기!`:'선물 상자가 없어요'}</span></button>
   <div class="row"><button class="bookbtn" data-book="${k.id}">📖 스티커북</button><button class="bookbtn" data-dex="${k.id}">🗂 도감</button></div>
   <div class="tasks">${tasks.length?tasks.map(t=>`<button data-kid="${k.id}">${esc(t.name)}</button>`).join(''):'<span class="muted">항목을 추가해 주세요</span>'}</div>
   <div class="strk"><span>규칙 ${'⚠️'.repeat(Math.min(3,sk))}${'<i>○</i>'.repeat(Math.max(0,3-sk))} ${sk}/3</span><button data-strike="${k.id}">규칙 어김</button></div>
-  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">포켓몬볼 하나 빼기</button></div></div>`}).join('');
+  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">선물 상자 하나 빼기</button></div></div>`}).join('');
   $('taskList').innerHTML=tasks.map(t=>`<li><span class="t">${esc(t.name)}</span><button class="x" data-deltask="${esc(t._id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>';
   renderRules();
   if(bookKid)renderBook();if(dexKid)renderDex();
@@ -899,7 +882,7 @@ function queue(k,fn){kidChain[k]=(kidChain[k]||Promise.resolve()).then(fn).catch
 async function addStar(kid,delta){
   if(!db||!delta)return;const st=kstate(kid),eggs=Math.max(0,st.eggs+delta);if(eggs===st.eggs)return;
   const body={v:2,eggs,placed:st.placed};kidData[kid]=body;pendK[kid]=body;renderKids();
-  if(delta>0){const k=KIDS.find(x=>x.id===kid);toast(`${eggSvg(kid,0)}<span>${k.name}: 포켓몬볼 ${delta}개 받았어!</span>`)}
+  if(delta>0){const k=KIDS.find(x=>x.id===kid);toast(`${eggSvg(kid,0)}<span>${k.name}: 선물 상자 ${delta}개 받았어!</span>`)}
   queue(kid,()=>db.doc('kids/'+kid).set(body)).then(()=>{if(pendK[kid]===body)delete pendK[kid]});
 }
 /* 스티커 한 장 빼기·넣기 (형제 선물, 규칙) — 스티커북 진행(선물 50칸)은 그대로 */
@@ -910,31 +893,31 @@ function removeOne(k,key){const bs=(books[k]||[]).slice().sort((a,b)=>b.n-a.n);
 function addOne(k,s){const bs=books[k]||[];const n=bs.length?Math.max(...bs.map(b=>b.n)):0;const old=bs.find(b=>b.n===n);
   const cnt=((dexOf(k)[skey(s)]||{}).n||0)+1;const ns=s.c!=null?{...s}:{...s,e:Math.max(0,stageFor(s.m,cnt))};saveBook(k,n,[...((old&&old.s)||[]),ns]);return ns}
 
-/* ---------- 포켓몬볼 ---------- */
+/* ---------- 선물 상자 ---------- */
 const EGGC={k1:['#5aa9ff','#2f6fd6','#ffd23f'],k2:['#ff8fc0','#e3508f','#ffd23f'],y:['#ffb238','#e07b12','#ff5f8a']};
 const eggI=(k,n)=>`<span class="ei">${eggSvg(k,0).repeat(n)}</span>`;
-function eggSvg(k,stage){
-  const O='#26233a';
-  const glow=stage>=2?'<path d="M50 4L56 16L69 8L67 23L84 22L73 34L88 43L72 47L80 63L63 57L58 75L49 61L39 75L36 57L19 63L27 47L11 43L26 34L15 22L32 23L30 8L44 16Z" fill="#ffe066" opacity=".9"/>':'';
-  return `<svg viewBox="0 0 100 100" class="egg pokeball" aria-hidden="true">${glow}<circle cx="50" cy="50" r="39" fill="#fff" stroke="${O}" stroke-width="5"/><path d="M11 50A39 39 0 0 1 89 50Z" fill="#ef4444"/><path d="M11 50H89" stroke="${O}" stroke-width="7"/><circle cx="50" cy="50" r="12" fill="#fff" stroke="${O}" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#dce6f2"/><path d="M28 24Q38 15 49 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>`;
-}
+function eggSvg(k,stage){const[c,d,rb]=EGGC[k]||EGGC.k1;const O='#26233a';const lift=stage>=2?-14:stage>=1?-5:0,tilt=stage>=2?-12:stage>=1?-4:0;
+ return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true">`+(stage>=2?`<path d="M50 40L30 6M50 40L50 2M50 40L70 6M50 40L16 20M50 40L84 20" stroke="#fff3a8" stroke-width="5" stroke-linecap="round" opacity=".9"/>`:'')+
+ `<ellipse cx="50" cy="93" rx="34" ry="4" fill="#000" opacity=".15"/><rect x="18" y="46" width="64" height="44" rx="6" fill="${c}" stroke="${O}" stroke-width="4"/><rect x="18" y="46" width="64" height="9" fill="${d}" opacity=".35"/><rect x="44" y="46" width="12" height="44" fill="${rb}" stroke="${O}" stroke-width="3"/><path d="M24 52v32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>`+
+ `<g transform="translate(0 ${lift}) rotate(${tilt} 18 46)"><rect x="12" y="34" width="76" height="15" rx="5" fill="${c}" stroke="${O}" stroke-width="4"/><rect x="44" y="34" width="12" height="15" fill="${rb}" stroke="${O}" stroke-width="3"/><path d="M50 34C38 18 26 22 32 30C36 35 44 34 50 34Z M50 34C62 18 74 22 68 30C64 35 56 34 50 34Z" fill="${rb}" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="50" cy="33" r="5" fill="${rb}" stroke="${O}" stroke-width="3"/></g>`+
+ (stage>=1?`<path d="M8 40l6 4M92 40l-6 4M10 60h6M90 60h-6" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`:'')+`</svg>`}
 let eggKid=null,eggTaps=0,eggBusy=false;
 function openEgg(k){eggKid=k;eggTaps=0;renderEgg();$('eggOv').classList.add('show')}
 function renderEgg(res){
   const k=KIDS.find(x=>x.id===eggKid);if(!k)return;const st=kstate(eggKid);
-  const nextBtns=`<div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 포켓몬볼 열기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
-  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 포켓몬볼 · 남은 포켓몬볼 ${st.eggs}개</p><button class="eggtap" id="eggTap" aria-label="포켓몬볼 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['톡톡 눌러서 열어보자!','톡! 조금 더!','뚜껑이 열리려고 해!'][eggTaps]||''}</p>`;return}
+  const nextBtns=`<div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 선물 상자 열기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
+  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 선물 상자 · 남은 상자 ${st.eggs}개</p><button class="eggtap" id="eggTap" aria-label="선물 상자 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['톡톡 눌러서 열어보자!','톡! 조금 더!','뚜껑이 열리려고 해!'][eggTaps]||''}</p>`;return}
   if(res.s.c!=null){const nm=nameOf(res.s);$('eggBox').className='eggbox reveal r-n';
    $('eggBox').innerHTML=`<div class="big">${drawS(res.s)}</div><h3>${res.count===1?'새 스티커!':`또 나왔다! (${res.count}장째)`}</h3><div class="rname">${esc(nm)}</div>
-   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 몬스터볼 받을 시간!</div>':''}${nextBtns}`;return}
+   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 선물 받을 시간!</div>':''}${nextBtns}`;return}
   const m=MON.list[res.s.m],stg=res.s.e|0,nm=MON.nameOf(m.i,stg);
-  const head=res.evolved?`진화했어! (${stg+1}단계)`:res.count===1?(m.st===1?'전설의 친구!':'새 친구!'):'또 만났다!';
-  const hint=res.evolved?`${esc(MON.nameOf(m.i,stg-1))} → ${esc(nm)}`:(m.st>1&&stg<m.st-1?'한 장 더 모으면 진화!':m.st===1?'진화하지 않는 전설 포켓몬예요':'최종 진화 완료!');
+  const head=res.evolved?`진화했어! (${stg+1}단계)`:res.count===1?(m.st===1?'특별한 친구!':'새 친구!'):'또 만났다!';
+  const hint=res.evolved?`${esc(MON.nameOf(m.i,stg-1))} → ${esc(nm)}`:(m.st>1&&stg<m.st-1?'한 장 더 모으면 진화!':m.st===1?'진화하지 않는 포켓몬이에요':'최종 진화 완료!');
   $('eggBox').className='eggbox reveal r-'+res.s.r;
   $('eggBox').innerHTML=`${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
    <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">${esc(m.e)} 속성</span>
-   <p class="egghint">${hint}</p>${res.bonus?`<div class="reward">진화 보너스! 포켓몬볼 1개 ${eggI(eggKid,1)}</div>`:''}
-   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 몬스터볼 받을 시간!</div>':''}${nextBtns}`;
+   <p class="egghint">${hint}</p>${res.bonus?`<div class="reward">진화 보너스! 선물 상자 1개 ${eggI(eggKid,1)}</div>`:''}
+   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 선물 받을 시간!</div>':''}${nextBtns}`;
 }
 function hatch(k){
   const st=kstate(k);if(!db||st.eggs<1)return null;
@@ -973,10 +956,10 @@ function openBook(kid){bookKid=kid;const P=stickers(kid).length;bookNo=Math.max(
 function cardHtml(m,c,shinyOnly,sel){const mm=MON.list[m],top=stageFor(m,c),stages=mm.st===1?[1]:[...Array(mm.st).keys()];
   const s0=sel!=null&&sel<=top?sel:Math.max(0,top);
   const forms=stages.map((s,j)=>`${j?'<div class="arrow">→</div>':''}<div class="${s<=top?'':'sil'}">${MON.draw(m,{stage:s})}<small>${s<=top?esc(MON.nameOf(m,s)):'???'}</small></div>`).join('');
-  return `<div class="mcard" style="--ec:${mm.ec}"><div class="mhead"><span>${mm.st===1?'전설':mm.st+'단계 진화'}</span><span>${mm.g==='r'?'★ 레어':'일반'}</span></div>
+  return `<div class="mcard" style="--ec:${mm.ec}"><div class="mhead"><span>${mm.st===1?'단일 포켓몬':mm.st+'단계 진화'}</span><span>${mm.g==='r'?'★ 레어':'일반'}</span></div>
   <div class="mforms">${forms}</div>
   <div class="mbody"><b>${esc(MON.nameOf(m,s0))}</b><span class="tag" style="background:${mm.ec}">${esc(mm.e)} 속성</span>
-  <p>${esc(mm.d)}</p><p class="muted">${c?`${c}장 모음 · ${mm.st===1?'진화하지 않는 전설 포켓몬':top>=mm.st-1?'최종 진화 완료!':'한 장 더 모으면 진화!'}`:''}${shinyOnly?' · ✨ 반짝이도 있어요':''}</p></div></div>`}
+  <p>${esc(mm.d)}</p><p class="muted">${c?`${c}장 모음 · ${mm.st===1?'진화하지 않는 포켓몬':top>=mm.st-1?'최종 진화 완료!':'한 장 더 모으면 진화!'}`:''}${shinyOnly?' · ✨ 반짝이도 있어요':''}</p></div></div>`}
 function renderBook(){
   const k=KIDS.find(x=>x.id===bookKid);if(!k)return;const all=stickers(bookKid),P=all.length,start=bookNo*BOOK,maxNo=Math.floor(Math.max(0,P-1)/BOOK);
   if(bookNo>maxNo)bookNo=maxNo;
@@ -995,7 +978,7 @@ $('bookPrev').onclick=()=>{bookNo--;bookSel=-1;renderBook()};
 $('bookNext').onclick=()=>{bookNo++;bookSel=-1;renderBook()};
 $('bookGrid').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){bookSel=Number(b.dataset.slot);renderBook();$('bookDetail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 
-/* ---------- 도감 (포켓몬 × 단계 = 220칸) ---------- */
+/* ---------- 도감 (포켓몬 × 진화 단계) ---------- */
 let dexKid=null,dexSel=-1;
 function openDex(k){dexKid=k;dexSel=-1;renderDex();$('dexOv').classList.add('show')}
 function dexActions(k,key,stage,cnt){const isP=(()=>{const p=partners[k];if(!p)return false;return key[0]==='c'?p.c===key.slice(1):p.m===Number(key)&&(p.s??-1)===stage})();
@@ -1037,7 +1020,7 @@ $('cfOv').addEventListener('click',e=>{if(e.target.closest('#cfNo')||e.target===
     const before=rm.c==null?topStage(to,rm.m):0;const got=addOne(to,{...rm});renderKids();
     const evo=rm.c==null&&topStage(to,rm.m)>before&&before>=0;
     const line=`우와! ${CALL[from].sub}가 ${CALL[to].sub}에게 ${eul(nm)} 선물했어! 나눠주는 마음이 정말 멋져~`;
-    $('cfBox').innerHTML=`<div class="cfart big">${keyArt(to,key)}</div><h3 class="praise">💝 ${esc(line)}</h3>${evo?`<p class="egghint">${esc(tk.name)}의 포켓몬가 진화했어요!</p>`:''}`;
+    $('cfBox').innerHTML=`<div class="cfart big">${keyArt(to,key)}</div><h3 class="praise">💝 ${esc(line)}</h3>${evo?`<p class="egghint">${esc(tk.name)}의 포켓몬이 진화했어요!</p>`:''}`;
     ensureAudio();speak(line);setTimeout(()=>{$('cfOv').classList.remove('show')},5500)}});
 
 /* ---------- 우리집 규칙 · 3번 어기면 포켓몬 1마리 보내기 ---------- */
@@ -1055,7 +1038,7 @@ let punKid=null,punSel=null;
 function openPunish(k){if(punKid&&punKid!==k)return;punKid=k;punSel=null;renderPunish();$('punOv').classList.add('show')}
 function ownedKeys(k){const dx=dexOf(k);return Object.keys(dx).filter(key=>key[0]==='c'?!!myById(key.slice(1)):MON.list[Number(key)])}
 function renderPunish(){const k=punKid,kn=KIDS.find(x=>x.id===k);if(!kn)return;const keys=ownedKeys(k),dx=dexOf(k);
-  if(!keys.length){$('punBox').innerHTML=`<h3>${esc(kn.name)}, 규칙을 3번 어겼어.</h3><p class="egghint">보낼 포켓몬가 없어서 이번엔 넘어갈게. 다음엔 규칙을 꼭 지키자!</p><button class="go" id="punOk">알겠어요</button>`;return}
+  if(!keys.length){$('punBox').innerHTML=`<h3>${esc(kn.name)}, 규칙을 3번 어겼어.</h3><p class="egghint">보낼 포켓몬이 없어서 이번엔 넘어갈게. 다음엔 규칙을 꼭 지키자!</p><button class="go" id="punOk">알겠어요</button>`;return}
   $('punBox').innerHTML=`<h3>${esc(kn.name)}, 규칙을 3번 어겼어.<br>떠나보낼 친구를 하나 골라줘.</h3>
    <div class="pickgrid">${keys.map(key=>`<button class="${punSel===key?'on':''}" data-pun="${esc(key)}">${keyArt(k,key)}<small>${esc(keyName(k,key))}${dx[key].n>1?` x${dx[key].n}`:''}</small></button>`).join('')}</div>
    <p class="muted" style="color:#dfe3ff">진화한 친구를 고르면 한 단계 아래로 돌아가요.</p>
@@ -1244,7 +1227,7 @@ function stopRing(){ringing=false;stopMusic();const md=mode;setTimeout(()=>{if(!
 function renderRing(){
   if(!$('ringOv').classList.contains('show'))return;const now=new Date(),p=phaseOf(now),doc=ad[mode];
   $('ringClock').textContent=clock12(now);
-  $('ringMsg').innerHTML=mode==='prep'?(!remaining().length?'좋아! 저녁 미션 하러 가자~':'잘 준비할 시간이야. 버튼을 눌러줘!'):!remaining().length?(mode==='pm'?'모두 잘 자~ 좋은 꿈 꿔!':'둘 다 왔다! 오늘도 잘했어~'):mode==='pm'?'이제 잘 시간이야. 버튼을 눌러줘!':p?`지금 오면 포켓몬볼 ${p}개! ${eggI('y',p)}`:'유치원 갈 시간이야!';
+  $('ringMsg').innerHTML=mode==='prep'?(!remaining().length?'좋아! 저녁 미션 하러 가자~':'잘 준비할 시간이야. 버튼을 눌러줘!'):!remaining().length?(mode==='pm'?'모두 잘 자~ 좋은 꿈 꿔!':'둘 다 왔다! 오늘도 잘했어~'):mode==='pm'?'이제 잘 시간이야. 버튼을 눌러줘!':p?`지금 오면 선물 상자 ${p}개! ${eggI('y',p)}`:'유치원 갈 시간이야!';
   const key=mode+KIDS.map(k=>k.id+':'+JSON.stringify(doc[k.id]||'-')).join('|');
   if(key===ringKey)return;ringKey=key;
   $('ringKids').innerHTML=KIDS.map(k=>{const r=doc[k.id];
@@ -1252,7 +1235,7 @@ function renderRing(){
       return`<button class="kbtn" data-press="${k.id}" style="color:${k.color}"><div class="mon">${kidArt(k.id,'idle')}</div>${esc(k.name)}<small style="color:#2b2433">여기 눌러!</small></button>`}
     if(mode==='pm'){if(r)return`<button class="kbtn done" disabled><div class="mon">${kidArt(k.id,r.egg?'happy':'sleep')}</div>${esc(k.name)}<small>${r.egg?`미션 ${r.done}개 성공! ${eggI(k.id,1)}`:'내일 다시 해보자!'}</small></button>`;
       return`<button class="kbtn" data-press="${k.id}" style="color:${k.color}"><div class="mon">${kidArt(k.id,'sleep')}</div>${esc(k.name)}<small style="color:#2b2433">여기 눌러!</small></button>`}
-    return r?`<button class="kbtn done" disabled><div class="mon">${kidArt(k.id,'happy')}</div>${esc(k.name)}<small>${r.s?`포켓몬볼 ${r.s}개 받았어! ${eggI(k.id,r.s)}`:'왔구나!'}</small></button>`
+    return r?`<button class="kbtn done" disabled><div class="mon">${kidArt(k.id,'happy')}</div>${esc(k.name)}<small>${r.s?`선물 상자 ${r.s}개 받았어! ${eggI(k.id,r.s)}`:'왔구나!'}</small></button>`
     :`<button class="kbtn" data-press="${k.id}" style="color:${k.color}"><div class="mon">${kidArt(k.id,'idle')}</div>${esc(k.name)}<small style="color:#2b2433">여기 눌러!</small></button>`}).join('');
 }
 async function pressKid(id){
@@ -1264,13 +1247,13 @@ async function pressKid(id){
     const r=await closeDay(alarmDay,id,false)||{done:0,total:0,egg:false};
     al.pm[id]={t:Date.now(),...r};ad.pm={...ad.pm,...al.pm};saveAlarm('pm');renderRing();
     const rest=remaining('pm');
-    let line=r.egg?`${CALL[id].sub}, 오늘 미션 ${r.done}개 성공! 포켓몬볼 한 개 받았어!`:`${CALL[id].sub}, 아쉽다~ 오늘도 너무 잘했지만 내일 다시 해보자!`;
+    let line=r.egg?`${CALL[id].sub}, 오늘 미션 ${r.done}개 성공! 선물 상자 한 개 받았어!`:`${CALL[id].sub}, 아쉽다~ 오늘도 너무 잘했지만 내일 다시 해보자!`;
     if(!rest.length)line+=' 모두 잘 자~';
     speak(line);lastPhase=0;lastSpeak=Date.now();if(!rest.length)stopRing();return}
   const s=phaseOf(new Date());
   al.am[id]={t:Date.now(),s};ad.am={...ad.am,...al.am};alarmDoc=ad.am;saveAlarm('am');renderRing();renderCountdown();
   if(s)addStar(id,s);
-  const rest=remaining('am');let line=s?`${CALL[id].sub} 포켓몬볼 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
+  const rest=remaining('am');let line=s?`${CALL[id].sub} 선물 상자 ${KR[s]} 개 받았어!`:`${CALL[id].sub} 왔구나!`;
   line+=rest.length?` ${rest.map(r=>CALL[r.id].also).join(', ')}도 빨리 와~`:' 둘 다 왔다! 오늘도 잘했어~';
   speak(line);lastPhase=phaseOf(new Date());
   if(!rest.length)stopRing();
@@ -1280,7 +1263,7 @@ function nextAlarm(md){const n=new Date();for(let i=0;i<8;i++){const d=new Date(
 function nextAlarmText(){const x=MDS.map(nextAlarm).filter(Boolean).sort((a,b)=>a.s-b.s)[0];if(!x)return'';return(x.i===0?'오늘':x.i===1?'내일':W[x.d.getDay()]+'요일')+' '+clock12(x.s)}
 function armUI(){const b=$('armBtn');b.classList.toggle('on',armed);b.textContent=armed?'✅ 알람 켜짐 (누르면 끄기)':'🔔 알람 켜두기';
   $('alStat').textContent=armed?`다음 알람: ${nextAlarmText()} · 이 화면을 켜둔 채로 두세요. 새로고침하면 다시 켜야 해요.`:'거실 아이패드에서 한 번 눌러두면 아침·저녁 알람이 모두 울려요. 화면은 켜둔 채로 두셔야 해요.'}
-$('armBtn').onclick=()=>{armed=!armed;if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요.')}else{if(ringing){ringing=false;stopMusic();hideRing()}stopSpeak();}armUI()};
+$('armBtn').onclick=()=>{armed=!armed;lss('fd:armed',armed?1:0);if(armed){armedAt=Date.now();ensureAudio();speak('알람을 켰어요.')}else{if(ringing){ringing=false;stopMusic();hideRing()}stopSpeak();}armUI()};
 function manualRing(md){ensureAudio();al[md]={...al[md],man:Date.now()};ad[md]={...ad[md],...al[md]};saveAlarm(md);if(window.FD.isMain())startRing(md);else toast('<span>🔔 거실 아이패드에서 알람이 울려요</span>');renderWeekendBtn()}
 function renderWeekendBtn(){const b=$('wkBtn');if(!b)return;const wk=!isWd(new Date());b.hidden=!wk;$('wkInfo').hidden=!wk;if(!wk)return;
   const prepOn=!!ad.prep.man,pmOn=!!ad.pm.man;b.textContent=!prepOn?'🛁 잘 준비 시작':!pmOn?'🌙 이제 자러 가기':'✅ 오늘 저녁 알람 끝';b.disabled=prepOn&&pmOn;
@@ -1489,15 +1472,15 @@ function toggleMs(kid,id){const d=new Date();if(ymd(d)!==msDay)return;const c={.
   if((msChk.closed||{})[kid]){toast('<span>오늘 미션은 이미 마감했어요</span>');return}
   if(c[id])delete c[id];else c[id]=1;msChk={...msChk,[kid]:c};renderMs();const body={...msChk},day=msDay;msSave=msSave.then(()=>db.doc('mchk/'+day).set(body)).catch(fail);
   const s=scoreOf(msChk,kid,d),kn=KIDS.find(k=>k.id===kid);
-  if(!isWd(d)&&c[id]&&s.total&&s.pct>=PASS&&!(msChk.wegg||{})[kid]){msChk={...msChk,wegg:{...(msChk.wegg||{}),[kid]:Date.now()}};const b2={...msChk};msSave=msSave.then(()=>db.doc('mchk/'+day).set(b2)).catch(fail);addStar(kid,1);renderMs();{const r={egg:true};if(r&&r.egg){toast(`${kidArt(kid,'happy')}<span>${esc(kn.name)}: 주말 미션 성공! 포켓몬볼 1개 받았어!</span>`);ensureAudio();speak(`${CALL[kid].sub}, 주말 미션 성공! 포켓몬볼 한 개 받았어! 남은 미션도 해보자~`)}}return}
+  if(!isWd(d)&&c[id]&&s.total&&s.pct>=PASS&&!(msChk.wegg||{})[kid]){msChk={...msChk,wegg:{...(msChk.wegg||{}),[kid]:Date.now()}};const b2={...msChk};msSave=msSave.then(()=>db.doc('mchk/'+day).set(b2)).catch(fail);addStar(kid,1);renderMs();{const r={egg:true};if(r&&r.egg){toast(`${kidArt(kid,'happy')}<span>${esc(kn.name)}: 주말 미션 성공! 선물 상자 1개 받았어!</span>`);ensureAudio();speak(`${CALL[kid].sub}, 주말 미션 성공! 선물 상자 한 개 받았어! 남은 미션도 해보자~`)}}return}
   if(c[id]&&s.done===s.total&&s.total)toast(`<span>${esc(kn.name)}: 오늘 미션 전부 성공! 🎉</span>`)}
 function renderMs(){
   if(!msCfg)return;const d=new Date(),gs=groupsFor(d);if(msGroup==null)msGroup=autoGroup();if(msGroup>=gs.length)msGroup=0;
   $('msSeg').innerHTML=gs.map((g,i)=>`<button data-mg="${i}" class="${i===msGroup?'on':''}">${esc(g.n)}</button>`).join('');
   const g=gs[msGroup]||{i:[]},closed=msChk.closed||{};
-  $('msInfo').textContent=dayType(d)==='weekday'?'평일 미션 · 하루 미션의 85% 이상 하면 잘 시간 마감 때 포켓몬볼 1개':'주말 미션 · 85% 이상 하는 순간 바로 포켓몬볼 1개';
+  $('msInfo').textContent=dayType(d)==='weekday'?'평일 미션 · 하루 미션의 85% 이상 하면 잘 시간 마감 때 선물 상자 1개':'주말 미션 · 85% 이상 하는 순간 바로 선물 상자 1개';
   $('msKids').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),c=msChk[k.id]||{},cl=closed[k.id];
-    return`<div class="mskid" style="--kc:${k.color}"><div class="mshead"><div class="msav">${kidArt(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b><div class="muted">오늘 ${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 마감: 포켓몬볼 1개 받음':' · 마감 완료'):''}</div><div class="msbar"><i style="width:${s.pct*100}%"></i><em style="left:85%"></em></div></div></div>
+    return`<div class="mskid" style="--kc:${k.color}"><div class="mshead"><div class="msav">${kidArt(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b><div class="muted">오늘 ${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 마감: 선물 상자 1개 받음':' · 마감 완료'):''}</div><div class="msbar"><i style="width:${s.pct*100}%"></i><em style="left:85%"></em></div></div></div>
     <div class="msitems">${g.i.length?g.i.map(x=>`<button class="msb${c[x.id]?' on':''}" data-mk="${k.id}" data-mi="${esc(x.id)}">${c[x.id]?'✔':'○'} ${esc(x.name)}</button>`).join(''):'<p class="empty">이 시간대 미션이 없어요. 설정 탭에서 추가할 수 있어요.</p>'}</div></div>`}).join('');
   renderDash();const lr=lsg('fd:lastclose');$('msLast').hidden=!(lr&&lr.day===ymd(d));if(lr&&lr.day===ymd(d))$('msLast').textContent=lr.text;
 }
@@ -1513,14 +1496,14 @@ async function closeDay(day,kid,silent){
 async function autoClose(){
   if(!db||!msCfg||!window.FD.isMain())return;const lines=[];
   for(let i=1;i<=3;i++){const d=new Date();d.setDate(d.getDate()-i);const day=ymd(d);const snap=await db.doc('mchk/'+day).get();if(!snap.exists)continue;
-    const cl=snap.data().closed||{};for(const k of KIDS){if(cl[k.id])continue;const r=await closeDay(day,k.id,true);if(r&&i===1)lines.push(`${k.name} ${r.done}/${r.total}${r.egg?' 포켓몬볼 1개 받음':''}`)}}
+    const cl=snap.data().closed||{};for(const k of KIDS){if(cl[k.id])continue;const r=await closeDay(day,k.id,true);if(r&&i===1)lines.push(`${k.name} ${r.done}/${r.total}${r.egg?' 선물 상자 1개 받음':''}`)}}
   if(lines.length)lss('fd:lastclose',{day:ymd(new Date()),text:'어젯밤 자동 마감: '+lines.join(' · ')});renderMs()}
 /* 미션 관리 (부모용) */
 function renderMgr(){
   if(!msCfg)return;for(const b of $('mgDay').children)b.classList.toggle('on',b.dataset.d===mgDay);
   $('mgGroups').innerHTML=(msCfg[mgDay]||[]).map((g,gi)=>`<div class="mggroup"><b>${esc(g.n)}</b><ul class="list">${g.i.map(x=>`<li><span class="t">${esc(x.name)}</span><button class="x" data-mgdel="${gi}:${esc(x.id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>'}</ul>
     <form class="row" data-mgadd="${gi}"><input placeholder="새 미션 이름" required><button>추가</button></form></div>`).join('');
-  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 포켓몬볼 1개`:'미션이 없으면 그날은 마감 포켓몬볼가 없어요'}
+  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 선물 상자 1개`:'미션이 없으면 그날은 마감 선물 상자가 없어요'}
 async function saveMs(){renderMs();renderMgr();try{await db.doc('missioncfg/main').set(msCfg)}catch(e){fail(e)}}
 $('mgDay').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){mgDay=b.dataset.d;renderMgr()}});
 $('mgGroups').addEventListener('click',e=>{const b=e.target.closest('[data-mgdel]');if(!b)return;const[gi,id]=b.dataset.mgdel.split(':');const cfg=JSON.parse(JSON.stringify(msCfg));cfg[mgDay][+gi].i=cfg[mgDay][+gi].i.filter(x=>x.id!==id);msCfg=cfg;saveMs()});
@@ -1674,7 +1657,8 @@ $('adPad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('adCancel').onclick=()=>{$('adultOv').classList.remove('show');lockQ=null};
 $('lockNow').onclick=()=>{adultUntil=0;renderLockBar()};
 function guard(e){if(isAdult())return;const t=lockTarget(e.target);if(!t)return;e.preventDefault();e.stopPropagation();if(e.type==='focusin'&&e.target.blur)e.target.blur();
-  if($('adultOv').classList.contains('show'))return;askAdult(t.tab?()=>showTab(t.tab):null)}
+  if($('adultOv').classList.contains('show'))return;const el=e.target;
+  askAdult(t.tab?()=>showTab(t.tab):()=>setTimeout(()=>{if(!el.isConnected)return;if(el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea'))el.focus();else(el.closest('button,summary,label,a,input')||el).click()},30))}
 document.addEventListener('click',guard,true);
 document.addEventListener('pointerdown',e=>{if(isAdult())return;const t=lockTarget(e.target);if(t&&e.target.closest('input,select,textarea'))e.preventDefault()},true);
 document.addEventListener('focusin',e=>{if(isAdult())return;const t=lockTarget(e.target);if(t&&e.target.closest('input,select,textarea')){e.target.blur()}},true);
@@ -1734,7 +1718,7 @@ $('fridge').addEventListener('click',async e=>{if(!db)return;const b=e.target.cl
 function renderMyStk(){
   $('myOnly').checked=!!stkCfg.only;$('myCount').textContent=MYS.length?`${MYS.length}장 등록`:'';
   $('myList').innerHTML=MYS.length?MYS.map(x=>`<div class="myit"><div class="pv">${myImg(x._id)}</div><b>${esc(x.name)}</b><button class="x" data-mydel="${esc(x._id)}" aria-label="삭제">×</button></div>`).join(''):'<p class="empty">아직 등록한 스티커가 없어요</p>';
-  $('myMsg').textContent=stkCfg.only&&!MYS.length?'스티커를 하나 이상 등록해야 내 스티커가 나와요. 지금은 포켓몬이 나와요.':'';
+  $('myMsg').textContent=stkCfg.only&&!MYS.length?'스티커를 하나 이상 등록해야 내 스티커가 나와요. 지금은 기본 포켓몬이 나와요.':'';
   renderKids()}
 $('myOnly').addEventListener('change',async()=>{stkCfg={...stkCfg,only:$('myOnly').checked};renderMyStk();if(db)try{await db.doc('stkcfg/main').set(stkCfg)}catch(e){fail(e)}});
 $('myUrl').addEventListener('input',()=>{const u=$('myUrl').value.trim();const pv=$('myPrev');if(!/^https?:\/\//i.test(u)){pv.hidden=true;return}
@@ -1754,7 +1738,7 @@ function whoList(){return['가족','아빠','엄마',...KIDS.map(k=>k.name)]}
 function whoColor(w){const k=KIDS.find(x=>x.name===w);if(k)return k.id==='k2'?'#ff5fa2':'#3d8bfd';return WHO_C[w]||'#ff9f1c'}
 for(const id of ['evWho','dEvWho'])$(id).innerHTML=whoList().map(w=>`<option>${esc(w)}</option>`).join('');
 renderHMas();
-const DASH_ITEMS=[['cal','달력'],['sch','오늘·내일 일정'],['ms','오늘 미션'],['kids','파트너와 포켓몬볼'],['dd','다가오는 날'],['shop','장보기'],['meal','오늘 식단']];
+const DASH_ITEMS=[['cal','달력'],['sch','오늘·내일 일정'],['ms','오늘 미션'],['kids','파트너와 선물 상자'],['dd','다가오는 날'],['shop','장보기'],['meal','오늘 식단']];
 let dashCfg={order:DASH_ITEMS.map(x=>x[0]),off:{}};
 function applyDashCfg(){const ord=[...dashCfg.order,...DASH_ITEMS.map(x=>x[0]).filter(k=>!dashCfg.order.includes(k))];
   for(const[k]of DASH_ITEMS){const el=document.querySelector(`[data-dk="${k}"]`);if(!el)continue;el.style.order=ord.indexOf(k);el.hidden=!!dashCfg.off[k]}
@@ -1807,9 +1791,9 @@ function renderSch(){const t=new Date(),m=new Date();m.setDate(t.getDate()+1);co
   const nx=events.filter(e=>e.date>tw).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')))[0];
   $('schNext').textContent=nx?`다음 일정 ${parse(nx.date).getMonth()+1}/${parse(nx.date).getDate()} · ${nx.title}`:''}
 function renderDMs(){if(!msCfg){$('dMsBody').innerHTML='<p class="empty">불러오는 중…</p>';return}const d=new Date();
-  $('dMsBody').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),cl=(msChk.closed||{})[k.id];return`<div class="dms" style="--kc:${k.color}"><div class="av">${kidArt(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 포켓몬볼 받음':' · 마감'):''}</span><div class="bar"><i style="width:${s.pct*100}%"></i><em></em></div></div></div>`}).join('')+`<p class="muted" style="margin:4px 0 0">${isWd(d)?'85% 넘으면 잘 시간에 포켓몬볼 1개':'85% 넘는 순간 포켓몬볼 1개'}</p>`}
+  $('dMsBody').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),cl=(msChk.closed||{})[k.id];return`<div class="dms" style="--kc:${k.color}"><div class="av">${kidArt(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 상자 받음':' · 마감'):''}</span><div class="bar"><i style="width:${s.pct*100}%"></i><em></em></div></div></div>`}).join('')+`<p class="muted" style="margin:4px 0 0">${isWd(d)?'85% 넘으면 잘 시간에 선물 상자 1개':'85% 넘는 순간 선물 상자 1개'}</p>`}
 function renderDKids(){$('dKidBody').innerHTML=KIDS.map(k=>{const st=kstate(k.id),dex=dexHave(k.id),mn=partnerName(k.id);
-  return`<div class="dkid"><div class="av">${kidArt(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 포켓몬볼 ${st.eggs}개</div><div class="muted">${myOn()?'스티커':'포켓몬'} ${dex}/${dexTotal()} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'포켓몬볼 열기':'포켓몬볼 없음'}</button></div>`}).join('')}
+  return`<div class="dkid"><div class="av">${kidArt(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 선물 상자 ${st.eggs}개</div><div class="muted">${myOn()?'스티커':'포켓몬'} ${dex}/${dexTotal()} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'상자 열기':'상자 없음'}</button></div>`}).join('')}
 function renderDDd(){const rows=ddays.map(x=>({...x,next:nextDate(x)})).filter(x=>x.next&&dayDiff(x.next)>=0).sort((a,b)=>a.next-b.next).slice(0,6);
   $('dDdList').innerHTML=rows.length?rows.map(x=>{const n=dayDiff(x.next);return`<li><span class="dn">${n===0?'D-DAY':'D-'+n}</span><span>${esc(x.title)}</span><span class="dt">${x.next.getMonth()+1}/${x.next.getDate()}</span></li>`}).join(''):'<li class="empty">다가오는 날이 없어요</li>'}
 function renderDShop(){const s=shop.filter(x=>!x.done).sort((a,b)=>a.ts-b.ts);
@@ -1821,6 +1805,18 @@ function renderDMeal(){const m=dMeal;const sn=[m.sa?`오전 간식: ${m.sa}`:'',
 function renderDash(){if(!DASH_ON)return;for(const f of [renderCal,renderSch,renderDMs,renderDKids,renderDDd,renderDShop,renderDMeal])try{f()}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showTab(b.dataset.go)});
 setInterval(()=>{watchDMeal();renderDash()},300000);
+
+/* ---------- 소리 풀기: 아이패드는 터치 순간에 말을 해야 목소리가 풀려요 ---------- */
+let sndOpen=false,sndWait=[];
+function unlockSound(){ensureAudio();if(sndOpen)return;sndOpen=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}
+  const w=sndWait;sndWait=[];setTimeout(()=>w.forEach(f=>f()),300)}
+document.addEventListener('pointerdown',()=>unlockSound(),{capture:true});
+/* 알람을 켜둔 채 새로고침되면: 한 번 눌러서 다시 켜기 */
+if(window.FD.isMain()&&lsg('fd:armed')){const o=document.createElement('div');o.id='rearmOv';
+  o.innerHTML='<div class="rearmbox"><div style="font-size:72px">🔔</div><h2>화면을 한 번 눌러주세요</h2><p>알람과 목소리를 다시 켜요</p></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',()=>{o.remove();unlockSound();if(!armed){armed=true;armedAt=Date.now();armUI()}speak('알람을 켰어요.')})}
 
 /* ---------- 로그인 정보 · 거실 아이패드 ---------- */
 $('logoutBtn').onclick=()=>{if(confirm('로그아웃할까요? 다시 쓰려면 구글로 로그인해야 해요.'))window.FD.signOut()};
@@ -1844,6 +1840,14 @@ $('noticeBtn').onclick=()=>importNotice($('noticeIn').value);
 $('noticeFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('noticeMsg').textContent='파일을 읽는 중…';try{importNotice(await f.text())}catch(err){$('noticeMsg').textContent='파일을 읽지 못했어요.'}});
 
 /* ---------- 퇴근 알림 ---------- */
+let cmTok=0;
+function dingdong(){if(!ensureAudio()||!actx)return;const t=actx.currentTime+.05;note(76,t,.9,'sine',.6);note(72,t+.45,1.3,'sine',.6)}
+function cmLine(c){const eta=new Date(c.t+(c.mins||40)*60000);return`${c.by||'아빠'}가 퇴근했어요! ${eta.getHours()%12||12}시 ${eta.getMinutes()?eta.getMinutes()+'분':''}쯤 도착해요.`}
+function cmStop(){if(!cmTok)return;cmTok=0;stopSpeak()}
+function cmAnnounce(c,times=3){const tok=cmTok=Date.now();try{wakeScreen()}catch(e){}let n=0;
+  const one=()=>{if(tok!==cmTok)return;if(n++>=times){cmTok=0;return}dingdong();setTimeout(()=>{if(tok!==cmTok)return;speak(cmLine(c),()=>setTimeout(one,2000))},1600)};
+  if(sndOpen)one();else sndWait.push(one)}
+document.addEventListener('pointerdown',e=>{if(cmTok&&!e.target.closest('#cmReplay'))cmStop()},true);
 let commute=null,cmUnsub=null,cmDay='',cmSpoken=0;
 function watchCommute(){const day=ymd(new Date());if(!db||day===cmDay)return;cmDay=day;if(cmUnsub)cmUnsub();
   cmUnsub=db.doc('commute/'+day).onSnapshot(s=>{commute=s.exists?{...s.data()}:null;renderCommute()},fail)}
@@ -1852,25 +1856,53 @@ function renderCommute(){const main=window.FD.isMain(),bar=$('cmBar'),btn=$('cmB
   if(!c||!c.t||now>c.t+(c.mins||40)*60000+30*60000){bar.hidden=true;btn.textContent='🚗 퇴근';return}
   const eta=new Date(c.t+(c.mins||40)*60000),left=Math.round((eta-now)/60000);
   const etaTxt=`${eta.getHours()<12?'오전':'오후'} ${eta.getHours()%12||12}:${pad(eta.getMinutes())}`;
-  bar.hidden=false;bar.innerHTML=`<span>🚗 <b>${esc(c.by||'아빠')} 퇴근!</b> ${etaTxt}쯤 도착해요 <small>${left>0?`· ${left}분 남음`:'· 곧 도착!'}</small></span>${main?'':'<button id="cmCancel">알림 취소</button>'}`;
+  bar.hidden=false;bar.innerHTML=`<span>🚗 <b>${esc(c.by||'아빠')} 퇴근!</b> ${etaTxt}쯤 도착해요 <small>${left>0?`· ${left}분 남음`:'· 곧 도착!'}</small></span><span class="cmbtns"><button id="cmReplay">🔊 다시 듣기</button>${main?'':'<button id="cmCancel">알림 취소</button>'}</span>`;
   btn.textContent='🚗 퇴근 알림 보냄';
-  if(main&&c.t!==cmSpoken&&now-c.t<20*60000){cmSpoken=c.t;lss('fd:cmspoken',c.t);ensureAudio();speak(`${c.by||'아빠'}가 퇴근했어요! ${eta.getHours()%12||12}시 ${eta.getMinutes()?eta.getMinutes()+'분':''}쯤 도착해요.`)}}
+  if(main&&c.t!==cmSpoken&&now-c.t<20*60000){cmSpoken=c.t;lss('fd:cmspoken',c.t);cmAnnounce(c)}}
 $('cmBtn').onclick=()=>{const def=Number(lsg('fd:cmmins'))||40;
   $('cfBox').innerHTML=`<h3>🚗 퇴근 알림을 보낼까요?</h3><p class="egghint" style="color:var(--sub)">집까지 걸리는 시간</p>
    <div class="rulepick" style="flex-direction:row;flex-wrap:wrap;justify-content:center">${[20,30,40,50,60,80].map(m=>`<button data-cm="${m}" style="flex:0 0 30%;${m===def?'border:3px solid var(--sky)':''}">${m}분</button>`).join('')}</div>
+   <p class="egghint" style="color:var(--sub);margin-top:12px">또는 도착 시간 직접 고르기</p>
+   <div class="row" style="justify-content:center;gap:8px;flex-wrap:nowrap"><input type="time" id="cmAt" value="${(d=>pad(d.getHours())+':'+pad(d.getMinutes()))(new Date(Date.now()+def*60000))}" style="max-width:160px;font-size:20px"><button id="cmAtGo" style="background:var(--sky);color:#fff">보내기</button></div>
+   <p class="muted" id="cmAtMsg" style="margin:6px 0 0;min-height:1em"></p>
    <div class="row" style="justify-content:center;margin-top:8px"><button id="cfNo">취소</button></div>`;$('cfOv').classList.add('show')};
-$('cfBox').addEventListener('click',async e=>{const b=e.target.closest('[data-cm]');if(!b||!db)return;$('cfOv').classList.remove('show');const mins=Number(b.dataset.cm);lss('fd:cmmins',mins);
-  const body={t:Date.now(),mins,by:'아빠'};commute=body;renderCommute();try{await db.doc('commute/'+ymd(new Date())).set(body);toast('<span>🚗 퇴근 알림을 보냈어요</span>')}catch(err){fail(err)}});
-$('cmBar').addEventListener('click',async e=>{if(!e.target.closest('#cmCancel')||!db)return;try{await db.doc('commute/'+ymd(new Date())).delete();toast('<span>퇴근 알림을 취소했어요</span>')}catch(err){fail(err)}});
+async function sendCommute(mins){if(!db)return;$('cfOv').classList.remove('show');lss('fd:cmmins',mins);
+  const body={t:Date.now(),mins,by:'아빠'};commute=body;renderCommute();try{await db.doc('commute/'+ymd(new Date())).set(body);toast('<span>🚗 퇴근 알림을 보냈어요</span>')}catch(err){fail(err)}}
+$('cfBox').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b){sendCommute(Number(b.dataset.cm));return}
+  if(!e.target.closest('#cmAtGo'))return;const v=$('cmAt').value;if(!/^\d{1,2}:\d{2}$/.test(v)){$('cmAtMsg').textContent='도착 시간을 골라주세요';return}
+  const[h,m]=v.split(':').map(Number),now=new Date(),at=new Date(now);at.setHours(h,m,0,0);const mins=Math.round((at-now)/60000);
+  if(mins<1){$('cmAtMsg').textContent='지금보다 늦은 시간을 골라주세요';return}if(mins>300){$('cmAtMsg').textContent='5시간 안의 시간으로 골라주세요';return}
+  sendCommute(mins)});
+$('cmBar').addEventListener('click',async e=>{if(e.target.closest('#cmReplay')){unlockSound();if(commute)cmAnnounce(commute,1);return}if(!e.target.closest('#cmCancel')||!db)return;try{await db.doc('commute/'+ymd(new Date())).delete();toast('<span>퇴근 알림을 취소했어요</span>')}catch(err){fail(err)}});
 setInterval(()=>{watchCommute();renderCommute()},30000);
+
+/* ---------- 까만 화면 (거실 아이패드만) ---------- */
+let lastTouch=Date.now(),blackOn=false,wasNight=null;
+const blackOv=document.createElement('div');blackOv.id='blackOv';blackOv.hidden=true;document.body.appendChild(blackOv);
+document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
+blackOv.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();lastTouch=Date.now();setBlack(false)});
+function setBlack(v){if(blackOn===v)return;blackOn=v;blackOv.hidden=!v}
+function wakeScreen(){lastTouch=Date.now();setBlack(false)}
+function isNight(d){const m=d.getHours()*60+d.getMinutes();return m>=21*60||m<7*60+30}
+function blackTick(){
+  if(!window.FD.isMain()){setBlack(false);wasNight=null;return}
+  const now=new Date(),night=isNight(now);
+  if(ringing||cmTok||document.getElementById('rearmOv')){wakeScreen();wasNight=night;return}
+  if(night&&wasNight===false){wasNight=night;setBlack(true);return}
+  wasNight=night;
+  if(!blackOn&&Date.now()-lastTouch>=(night?60e3:300e3))setBlack(true)}
+setInterval(blackTick,1000);
+
 
 function fail(e){if(e&&e.code==='permission-denied'){$('status').textContent='저장 권한이 없어요. 엄마·아빠 계정으로 로그인했는지 확인해 주세요';return}if(e&&e.code==='invalid_argument')$('status').textContent='수정 권한이 없어서 저장되지 않았어요';else if(e&&e.code==='quota_exceeded')$('status').textContent='저장 공간이 가득 찼어요. 오래된 항목을 지워주세요';else $('status').textContent='연결이 잠시 불안정해요. 다시 시도해 주세요';}
 const rows=snap=>snap.docs.map(d=>({...d.data(),_id:d.id}));
 
 DASH_ON=true;renderDdays();renderEvents();renderKids();renderShop();watchMeal();renderDash();
-const loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 연결이 늦어지고 있어요. 잠시만요…'},10000);
+let loadTimer=0;
 (async()=>{
   db=await claude.use('db');$('acctMail').textContent=window.FD.user()||'';
+  loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 연결이 늦어지고 있어요. 잠시만요…'},15000);
+  if(db&&db.doc('meta/settings').get)db.doc('meta/settings').get({source:'server'}).then(()=>{gotData=true;clearTimeout(loadTimer);if(/늦어지고/.test($('status').textContent))$('status').textContent=''}).catch(()=>{});
   if(!db){clearTimeout(loadTimer);$('status').textContent='로그인하면 가족과 함께 저장하고 볼 수 있어요';return}
   claude.use('assets').then(a=>{assets=a;if(!a)$('upLabel').style.display='none'});
   const ok=s=>{if(!s.metadata.fromCache){gotData=true;clearTimeout(loadTimer);$('status').textContent=''}};
