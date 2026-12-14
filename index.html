@@ -595,9 +595,10 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 @media(min-width:600px){#dexGrid.dex{grid-template-columns:repeat(8,minmax(0,1fr))}}
 #dexGrid .dslot{box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;overflow:hidden}
 #dexGrid .dslot>svg{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;flex:none}
-/* 미수집 포켓몬: SVG 전체가 아니라 포켓몬 이미지에만 검정 실루엣 적용 */
+/* 미수집 포켓몬: 속성색 원은 숨기고 포켓몬 모양만 연한 회색으로 표시 */
 #dexGrid .dslot.sil>svg{filter:none!important;opacity:1!important}
-#dexGrid .dslot.sil>svg image{filter:brightness(0) saturate(100%)!important;opacity:1!important}
+#dexGrid .dslot.sil>svg circle{display:none!important}
+#dexGrid .dslot.sil>svg image{filter:brightness(0) saturate(100%) invert(82%)!important;opacity:1!important}
 #dexGrid .dslot .nm{display:block;width:100%;font-size:13px;line-height:1.25;text-align:center}
 
  .adultov{z-index:95;background:rgba(15,18,30,.6);padding:max(40px,env(safe-area-inset-top)) 16px}
@@ -963,6 +964,19 @@ function dexActions(k,key,stage,cnt){const isP=(()=>{const p=partners[k];if(!p)r
   if(cnt>=2)for(const o of KIDS.filter(x=>x.id!==k))h+=`<button data-giftto="${o.id}" data-giftkey="${esc(key)}">🎁 ${esc(o.name)}에게 선물하기</button>`;
   else h+=`<span class="muted">2장 이상 모으면 형제에게 선물할 수 있어요</span>`;
   return h+'</div>'}
+function cardHtml(mi,count,shiny,stage){
+  const mon=MON.list[mi];
+  if(!mon)return '';
+  const st=stage==null?0:stage;
+  const name=MON.nameOf(mi,st)||mon.n||'포켓몬';
+  const type=mon.e||'정보 없음';
+  const art=MON.draw(mi,{stage:st,shiny:!!shiny});
+  return `<section class="mcard dexcard">
+    <div class="mhead"><span>${esc(name)}</span><span>보유 ${count||1}마리</span></div>
+    <div class="mforms"><div>${art}<small>${esc(type)} 타입</small></div></div>
+    <div class="mbody"><b>${esc(name)}</b><p>${esc(mon.d||'이 포켓몬만의 특별한 특징을 알아보세요.')}</p></div>
+  </section>`;
+}
 function renderDex(){
   const k=KIDS.find(x=>x.id===dexKid);if(!k)return;const dx=dexOf(dexKid);
   if(myOn()){const have=MYS.filter(x=>dx['c'+x._id]).length;$('dexTitle').textContent=`${k.name}의 스티커 도감`;$('dexSub').textContent=`${have} / ${MYS.length}장 모음`;
