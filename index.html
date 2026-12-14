@@ -307,6 +307,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--star),var(--tom));transition:width .6s}
 .dexbtn{background:var(--card);border:2px dashed var(--line);font:400 18px Jua,sans-serif}
+.pokemon-reset{min-height:36px;padding:5px 9px;border:1px solid #e7b7b7;background:#fff5f5;color:#9b3434;font-size:13px;border-radius:10px}
 .tasks{display:flex;flex-wrap:wrap;gap:6px}
 .tasks button{background:var(--card);border:1px solid var(--line);font-size:15px;min-height:40px;padding:0 10px}
 .tasks button:active{background:var(--star)}
@@ -872,7 +873,8 @@ function renderKids(){
   <button class="dexbtn" data-dex="${k.id}">📖 포켓몬 도감 열기</button>
   <div class="tasks">${tasks.length?tasks.map(t=>`<button data-kid="${k.id}">${esc(t.name)}</button>`).join(''):'<span class="muted">항목을 추가해 주세요</span>'}</div>
   <div class="strk"><span>규칙 ${'⚠️'.repeat(Math.min(3,sk))}${'<i>○</i>'.repeat(Math.max(0,3-sk))} ${sk}/3</span><button data-strike="${k.id}">규칙 어김</button></div>
-  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">포켓볼 하나 빼기</button></div></div>`}).join('');
+  <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">포켓볼 하나 빼기</button></div>
+  <button data-pokemon-reset="${k.id}" class="pokemon-reset" type="button">🔒 이 아이의 포켓몬 수집 기록 초기화</button></div>`}).join('');
   $('taskList').innerHTML=tasks.map(t=>`<li><span class="t">${esc(t.name)}</span><button class="x" data-deltask="${esc(t._id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>';
   renderRules();
   if(dexKid)renderDex();
@@ -894,25 +896,72 @@ function saveBook(k,n,arr){const bid=k+'_'+n,bdoc={kid:k,n,s:arr};books[k]=(book
   queue(k,()=>db.doc('books/'+bid).set(bdoc)).then(()=>{if(pendB[bid]===bdoc)delete pendB[bid]})}
 function removeOne(k,key){const bs=(books[k]||[]).slice().sort((a,b)=>b.n-a.n);
   for(const b of bs){const arr=Array.isArray(b.s)?b.s:[];for(let i=arr.length-1;i>=0;i--){if(String(skey(arr[i]))===String(key)){const na=arr.slice();const[rm]=na.splice(i,1);saveBook(k,b.n,na);return rm}}}return null}
+async function resetPokemonCollection(k){
+  if(!db)throw new Error('저장소에 연결되지 않았어요');
+  await (kidChain[k]||Promise.resolve());
+  const docs=(books[k]||[]).slice(),keptDocs=[];let keptCount=0;
+  for(const b of docs){
+    const kept=(Array.isArray(b.s)?b.s:[]).filter(x=>x&&x.c!=null);
+    const ref=db.doc('books/'+(b._id||`${k}_${b.n}`));
+    if(kept.length){const body={kid:k,n:b.n,s:kept};await ref.set(body);keptDocs.push({...body,_id:b._id||`${k}_${b.n}`});keptCount+=kept.length;pendB[b._id||`${k}_${b.n}`]=body}
+    else{await ref.delete();delete pendB[b._id||`${k}_${b.n}`]}
+  }
+  books[k]=keptDocs;
+  const st=kstate(k),kidBody={v:2,eggs:st.eggs,placed:keptCount};
+  kidData[k]={...(kidData[k]||{}),...kidBody};pendK[k]=kidBody;
+  await db.doc('kids/'+k).set(kidBody,{merge:true});delete pendK[k];
+  await db.doc('evob/'+k).delete();evob={...evob,[k]:{}};
+  const partner=partners[k];if(partner&&partner.m!=null){
+    if(partner.c!=null)await db.doc('partner/'+k).set({c:partner.c});else await db.doc('partner/'+k).delete();
+    partners={...partners,[k]:partner.c!=null?{c:partner.c}:null};
+  }
+  renderKids();if(dexKid===k)renderDex();
+}
 function addOne(k,s){const bs=books[k]||[];const n=bs.length?Math.max(...bs.map(b=>b.n)):0;const old=bs.find(b=>b.n===n);
   const cnt=((dexOf(k)[skey(s)]||{}).n||0)+1;const ns=s.c!=null?{...s}:{...s,e:Math.max(0,stageFor(s.m,cnt))};saveBook(k,n,[...((old&&old.s)||[]),ns]);return ns}
 
-/* ---------- 포켓볼 ---------- */
-const EGGC={k1:['#5aa9ff','#2f6fd6','#ffd23f'],k2:['#ff8fc0','#e3508f','#ffd23f'],y:['#ffb238','#e07b12','#ff5f8a']};
+/* ---------- 입체 포켓볼: 매번 종류를 무작위 선택 ---------- */
+const BALL_TYPES=[
+ {id:'poke',name:'몬스터볼',top:'#f34b4b',mid:'#d71920',edge:'#8f1018',accent:'#fff',weight:36},
+ {id:'great',name:'슈퍼볼',top:'#4d9cff',mid:'#1762c7',edge:'#103c83',accent:'#e83b42',weight:18},
+ {id:'ultra',name:'하이퍼볼',top:'#30333d',mid:'#11131a',edge:'#08090e',accent:'#f4d33d',weight:12},
+ {id:'master',name:'마스터볼',top:'#a66cff',mid:'#6330b5',edge:'#35146e',accent:'#f36ac5',weight:2},
+ {id:'premier',name:'프리미어볼',top:'#f8fbff',mid:'#dce5ef',edge:'#8b9bad',accent:'#e84b59',weight:8},
+ {id:'dusk',name:'다크볼',top:'#477b61',mid:'#173e32',edge:'#09271f',accent:'#9bd65b',weight:6},
+ {id:'heal',name:'힐볼',top:'#ff9ec4',mid:'#e65c91',edge:'#9f2859',accent:'#fff0f6',weight:6},
+ {id:'quick',name:'퀵볼',top:'#ffe36a',mid:'#e8a91c',edge:'#9a6810',accent:'#4b91ec',weight:6},
+ {id:'luxury',name:'럭셔리볼',top:'#62636d',mid:'#22232b',edge:'#090a0e',accent:'#ef5350',weight:4},
+ {id:'cherish',name:'프레셔스볼',top:'#ff8c9d',mid:'#d94b72',edge:'#8b2444',accent:'#ffd85b',weight:2}
+];
+let activeBallType='poke',ballSvgSeq=0;
+function pickBallType(){let n=Math.random()*BALL_TYPES.reduce((a,b)=>a+b.weight,0);for(const b of BALL_TYPES){n-=b.weight;if(n<0)return b.id}return 'poke'}
+function ballInfo(id=activeBallType){return BALL_TYPES.find(x=>x.id===id)||BALL_TYPES[0]}
 const eggI=(k,n)=>`<span class="ei">${eggSvg(k,0).repeat(n)}</span>`;
-function eggSvg(k,stage){
- const O='#26233a',red='#ef4545',white='#fff',band='#26233a';
- const topY=stage>=2?8:10,botY=stage>=2?57:50;
+function eggSvg(k,stage,kind='poke'){
+ const b=ballInfo(kind),uid='ball'+(++ballSvgSeq),O='#222638';
+ const top=`<linearGradient id="${uid}t" x1="0" y1="0" x2=".15" y2="1"><stop offset="0" stop-color="${b.top}"/><stop offset=".58" stop-color="${b.mid}"/><stop offset="1" stop-color="${b.edge}"/></linearGradient>`;
+ const bot=`<linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#e8edf4"/><stop offset="1" stop-color="#aeb9c8"/></linearGradient>`;
+ const shine=`<radialGradient id="${uid}s" cx="28%" cy="18%" r="72%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+ let mark='';
+ if(kind==='master')mark=`<path d="M29 25q8-14 21-7q13-7 21 7l-8 8-13-5-13 5z" fill="${b.accent}" stroke="#57258d" stroke-width="2"/><text x="50" y="29" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">M</text>`;
+ else if(kind==='great')mark=`<path d="M13 23l12 5 7 10M87 23l-12 5-7 10" fill="none" stroke="${b.accent}" stroke-width="6" stroke-linecap="round"/>`;
+ else if(kind==='ultra')mark=`<path d="M23 13l8 7-7 8M77 13l-8 7 7 8" fill="none" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='premier')mark=`<path d="M20 25h13M67 25h13" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='dusk')mark=`<path d="M17 22l8 2 4 8M83 22l-8 2-4 8" fill="none" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='heal')mark=`<path d="M50 16v14M43 23h14" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='quick')mark=`<path d="M19 17l13 7-9 8M81 17l-13 7 9 8" fill="none" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='luxury')mark=`<path d="M18 22h14M68 22h14" stroke="${b.accent}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(kind==='cherish')mark=`<path d="M50 17l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${b.accent}"/>`;
  const rays=stage>=2?`<g stroke="#fff7b8" stroke-width="4" stroke-linecap="round" opacity=".95"><path d="M50 2V-7M18 13L10 5M82 13l8-8M5 50H-4M95 50h9M18 87l-8 8M82 87l8 8"/></g>`:'';
  const seam=stage>=2?`<path d="M8 50Q50 61 92 50" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>`:'';
- return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true">${rays}<g class="poke-bottom"><path d="M7 50A43 43 0 0 0 93 50A43 43 0 0 1 7 50Z" fill="${white}" stroke="${O}" stroke-width="4"/></g><g class="poke-top"><path d="M7 50A43 43 0 0 1 93 50A43 43 0 0 0 7 50Z" fill="${red}" stroke="${O}" stroke-width="4"/><path d="M8 50H92" stroke="${band}" stroke-width="9"/></g><g class="poke-center"><circle cx="50" cy="50" r="13" fill="${white}" stroke="${O}" stroke-width="5"/><circle cx="50" cy="50" r="6" fill="#f4f6fa" stroke="${O}" stroke-width="2"/></g>${stage>=1?'<path d="M24 23l8 5M76 23l-8 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':''}</svg>`
+ return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true"><defs>${top}${bot}${shine}</defs>${rays}<ellipse cx="50" cy="91" rx="31" ry="5" fill="#1d2733" opacity=".16"/><g class="poke-bottom"><path d="M7 50A43 43 0 0 0 93 50A43 43 0 0 1 7 50Z" fill="url(#${uid}b)" stroke="${O}" stroke-width="4"/></g><g class="poke-top"><path d="M7 50A43 43 0 0 1 93 50A43 43 0 0 0 7 50Z" fill="url(#${uid}t)" stroke="${O}" stroke-width="4"/><path d="M13 37Q22 11 48 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".42"/><path d="M8 50H92" stroke="${O}" stroke-width="9"/>${mark}<path d="M8 50H92" stroke="#fff" stroke-width="1.3" opacity=".24"/></g><ellipse cx="38" cy="27" rx="24" ry="14" fill="url(#${uid}s)"/><g class="poke-center"><circle cx="50" cy="50" r="14" fill="#cbd5e1" opacity=".65"/><circle cx="50" cy="50" r="12" fill="url(#${uid}b)" stroke="${O}" stroke-width="5"/><circle cx="50" cy="50" r="6.5" fill="#f8fafc" stroke="#8793a4" stroke-width="1.5"/><circle cx="47.5" cy="47.5" r="2" fill="#fff"/></g>${seam}</svg>`
 }
 let eggKid=null,eggTaps=0,eggBusy=false;
-function openEgg(k){eggKid=k;eggTaps=0;renderEgg();$('eggOv').classList.add('show')}
+function openEgg(k){eggKid=k;eggTaps=0;activeBallType=pickBallType();renderEgg();$('eggOv').classList.add('show')}
 function renderEgg(res){
   const k=KIDS.find(x=>x.id===eggKid);if(!k)return;const st=kstate(eggKid);
   const nextBtns=`<div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 포켓볼 열기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
-  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 포켓볼 · 남은 포켓볼 ${st.eggs}개</p><button class="eggtap ${eggTaps===1?'shake':eggTaps===2?'glow':''}" id="eggTap" aria-label="포켓볼 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['포켓볼을 눌러보자!','첫 번째 흔들림! 한 번 더!','빛이 나고 있어! 마지막으로 눌러줘!'][eggTaps]||''}</p>`;return}
+  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 ${ballInfo().name} · 남은 포켓볼 ${st.eggs}개</p><button class="eggtap ${eggTaps===1?'shake':eggTaps===2?'glow':''}" id="eggTap" aria-label="포켓볼 열기">${eggSvg(eggKid,eggTaps,activeBallType)}</button><p class="egghint">${['포켓볼을 눌러보자!','첫 번째 흔들림! 한 번 더!','빛이 나고 있어! 마지막으로 눌러줘!'][eggTaps]||''}</p>`;return}
   if(res.s.c!=null){const nm=nameOf(res.s);$('eggBox').className='eggbox reveal r-n';
    $('eggBox').innerHTML=`<div class="big">${drawS(res.s)}</div><h3>${res.count===1?'새 스티커!':`또 나왔다! (${res.count}장째)`}</h3><div class="rname">${esc(nm)}</div>
    ${res.gift?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}${nextBtns}`;return}
@@ -920,7 +969,7 @@ function renderEgg(res){
   const head=res.evolved?`진화했어! (${stg+1}단계)`:res.count===1?(m.st===1?'특별한 친구!':'새 친구!'):'또 만났다!';
   const hint=res.evolved?`${esc(MON.nameOf(m.i,stg-1))} → ${esc(nm)}`:(m.st>1&&stg<m.st-1?'한 장 더 모으면 진화!':m.st===1?'진화하지 않는 포켓몬이에요':'최종 진화 완료!');
   $('eggBox').className='eggbox reveal r-'+res.s.r;
-  $('eggBox').innerHTML=`${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
+  $('eggBox').innerHTML=`<div class="muted">${ballInfo().name}에서 나왔어요</div>${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
    <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">${esc(m.e)} 속성</span>
    <p class="egghint">${hint}</p>${res.bonus?`<div class="reward">진화 보너스! 포켓볼 1개 ${eggI(eggKid,1)}</div>`:''}
    ${res.gift?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}${nextBtns}`;
@@ -945,9 +994,19 @@ function hatch(k){
   renderKids();
   return{s,count:cnt,evolved,bonus,gift};
 }
+$('kids').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pokemon-reset]');if(!b)return;
+  const k=b.dataset.pokemonReset,kn=KIDS.find(x=>x.id===k);if(!kn)return;
+  if(!confirm(`${kn.name}의 포켓몬 수집 기록과 도감 수량을 0으로 초기화할까요?\n\n포켓볼 개수와 다른 가족 기록은 유지됩니다.`))return;
+  b.disabled=true;b.textContent='초기화 중…';
+  try{await resetPokemonCollection(k);toast(`<span>🧹 ${esc(kn.name)}의 포켓몬 도감을 초기화했어요.</span>`)}
+  catch(err){console.error('Pokemon reset failed:',err);toast('<span>초기화에 실패했어요. 연결과 저장 권한을 확인해 주세요.</span>')}
+  finally{renderKids()}
+});
+
 $('eggOv').addEventListener('click',e=>{
   if(e.target.closest('#eggDone')||e.target===$('eggOv')){$('eggOv').classList.remove('show');eggKid=null;return}
-  if(e.target.closest('#eggNext')){eggTaps=0;renderEgg();return}
+  if(e.target.closest('#eggNext')){eggTaps=0;activeBallType=pickBallType();renderEgg();return}
   if(e.target.closest('#eggTap')&&!eggBusy){
     eggTaps++;const egg=$('eggTap');egg.classList.remove('shake');void egg.offsetWidth;egg.classList.add('shake');
     if(eggTaps<3){renderEgg();return}
@@ -1660,6 +1719,7 @@ function lockTarget(el){
   if(!el||!el.closest)return null;
   const tab=el.closest('#tabs [data-t]');if(tab)return(tab.dataset.t==='set'||tab.dataset.t==='money')?{tab:tab.dataset.t}:null;
   if(el.closest('#adultOv,#lockBar'))return null;
+  if(el.closest('[data-pokemon-reset]'))return {};
   if(el.closest('#stopBtn'))return{};
   if(el.closest('#alarmCard')&&el.closest('button,input,select,label,summary,textarea'))return{};
   if(el.closest('#stk')&&el.closest('[data-kid],[data-undo],#taskForm,[data-deltask],[data-strike],summary'))return{};
