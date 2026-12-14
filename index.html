@@ -936,8 +936,8 @@ const BALL_TYPES=[
 let activeBallType='poke',ballSvgSeq=0;
 function pickBallType(){let n=Math.random()*BALL_TYPES.reduce((a,b)=>a+b.weight,0);for(const b of BALL_TYPES){n-=b.weight;if(n<0)return b.id}return 'poke'}
 function ballInfo(id=activeBallType){return BALL_TYPES.find(x=>x.id===id)||BALL_TYPES[0]}
-const eggI=(k,n)=>`<span class="ei">${eggSvg(k,0).repeat(n)}</span>`;
-function eggSvg(k,stage,kind='poke'){
+const eggI=(k,n)=>`<span class="ei">${Array.from({length:n},()=>eggSvg(k,0,pickBallType())).join('')}</span>`;
+function eggSvg(k,stage,kind=pickBallType()){
  const b=ballInfo(kind),uid='ball'+(++ballSvgSeq),O='#222638';
  const top=`<linearGradient id="${uid}t" x1="0" y1="0" x2=".15" y2="1"><stop offset="0" stop-color="${b.top}"/><stop offset=".58" stop-color="${b.mid}"/><stop offset="1" stop-color="${b.edge}"/></linearGradient>`;
  const bot=`<linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#e8edf4"/><stop offset="1" stop-color="#aeb9c8"/></linearGradient>`;
