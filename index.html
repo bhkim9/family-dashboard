@@ -596,10 +596,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 @media(min-width:600px){#dexGrid.dex{grid-template-columns:repeat(8,minmax(0,1fr))}}
 #dexGrid .dslot{box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;overflow:hidden}
 #dexGrid .dslot>svg{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;flex:none}
-/* 미수집 포켓몬: 속성색 원은 숨기고 포켓몬 모양만 연한 회색으로 표시 */
-#dexGrid .dslot.sil>svg{filter:none!important;opacity:1!important}
-#dexGrid .dslot.sil>svg circle{display:none!important}
-#dexGrid .dslot.sil>svg image{filter:brightness(0) saturate(100%) invert(82%)!important;opacity:1!important}
+/* 미수집 포켓몬: SVG 전체를 단색 실루엣으로 표시해 기기별 렌더링 차이를 방지 */
+#dexGrid .dslot.sil>svg{filter:brightness(0)!important;-webkit-filter:brightness(0)!important;opacity:.18!important}
+#dexGrid .dslot.sil>svg *{filter:none!important;-webkit-filter:none!important}
 #dexGrid .dslot .nm{display:block;width:100%;font-size:13px;line-height:1.25;text-align:center}
 
  .adultov{z-index:95;background:rgba(15,18,30,.6);padding:max(40px,env(safe-area-inset-top)) 16px}
