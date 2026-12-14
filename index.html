@@ -306,7 +306,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .cnt{font:400 22px Jua,sans-serif}.cnt small{font:500 13px "Noto Sans KR";color:var(--sub)}
 .bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--star),var(--tom));transition:width .6s}
-.bookbtn{background:var(--card);border:2px dashed var(--line);font:400 18px Jua,sans-serif}
+.dexbtn{background:var(--card);border:2px dashed var(--line);font:400 18px Jua,sans-serif}
 .tasks{display:flex;flex-wrap:wrap;gap:6px}
 .tasks button{background:var(--card);border:1px solid var(--line);font-size:15px;min-height:40px;padding:0 10px}
 .tasks button:active{background:var(--star)}
@@ -322,7 +322,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
     </details>
   </section>
   <section class="card wide" id="stk" data-tab="kids">
-    <h2>포켓몬 스티커북 <span class="muted">50칸 = 선물!</span></h2>
+    <h2>포켓몬 모으기 <span class="muted">포켓볼을 열어 새로운 친구를 만나보세요!</span></h2>
     <div class="kids" id="kids"></div>
     <details><summary>칭찬 항목 관리 (부모용)</summary>
       <ul class="list" id="taskList" style="margin-top:8px"></ul>
@@ -536,15 +536,6 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .modal{background:rgba(20,24,32,.55);padding:max(16px,env(safe-area-inset-top)) 12px 24px}
 .sheet{background:var(--card);border-radius:24px;max-width:860px;margin:0 auto;padding:18px}
 .sheet h2{font:400 28px Jua,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.book{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
-@media(min-width:600px){.book{grid-template-columns:repeat(10,minmax(0,1fr))}}
-.slot{aspect-ratio:1;border-radius:14px;background:var(--soft);border:2px dashed var(--line);display:grid;place-items:center;padding:3px;color:var(--sub);font:400 15px Jua,sans-serif;min-height:0}
-.slot.f{border:2px solid var(--line);background:var(--card)}
-.slot.new{border-color:var(--tom);animation:pop .6s}
-.slot svg{width:100%;height:100%}
-.detail{margin-top:12px}
-.detail svg{width:120px;height:120px}
-.detail b{font:400 28px Jua,sans-serif;display:block}
 .tag{display:inline-block;border-radius:99px;padding:2px 10px;color:#fff;font-size:14px;font-weight:700}
 .eggbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;background:var(--card);border:2px solid var(--line);font:400 22px Jua,sans-serif;border-radius:16px}
 .eggbtn .egg{width:44px;height:44px}
@@ -557,9 +548,15 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .egghint{font:400 22px Jua,sans-serif;margin:10px 0;opacity:.9}
 .eggtap{background:none;width:min(70vw,300px);height:min(70vw,300px);padding:0;border-radius:50%}
 .eggtap svg{width:100%;height:100%}
-.eggtap.shake{animation:wob .5s}
-.eggtap.burst{animation:burst .45s forwards}
-@keyframes burst{to{transform:scale(1.35);opacity:0}}
+.eggtap.shake{animation:wob .55s}
+.eggtap.glow{animation:pokeGlow .8s ease-in-out;filter:drop-shadow(0 0 18px #fff7a8)}
+.eggtap.opening{animation:pokeOpen .75s ease-in forwards}
+@keyframes pokeGlow{0%,100%{filter:drop-shadow(0 0 4px #fff)}50%{filter:drop-shadow(0 0 34px #fff7a8) drop-shadow(0 0 58px #8fd1ff)}}
+@keyframes pokeOpen{0%{transform:scale(1);opacity:1}45%{transform:scale(1.08);filter:brightness(1.7) drop-shadow(0 0 35px #fff)}100%{transform:scale(1.35);opacity:.15;filter:brightness(2) drop-shadow(0 0 60px #fff}}
+.eggtap .poke-top,.eggtap .poke-bottom,.eggtap .poke-center{transition:transform .65s ease,opacity .5s ease;transform-box:fill-box}
+.eggtap.opening .poke-top{transform:translateY(-22px) rotate(-12deg);transform-origin:50px 50px}
+.eggtap.opening .poke-bottom{transform:translateY(20px) rotate(8deg);transform-origin:50px 50px}
+.eggtap.opening .poke-center{transform:scale(1.8);opacity:0}
 .reveal .big{width:min(62vw,260px);height:min(62vw,260px);margin:0 auto;animation:pop .6s;filter:drop-shadow(0 8px 22px rgba(255,255,255,.25))}
 .reveal .big svg{width:100%;height:100%}
 .reveal h3{font:400 30px Jua,sans-serif;margin:8px 0 0;color:#ffe066}
@@ -579,6 +576,11 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 .arrow{font:400 28px Jua,sans-serif;color:var(--sub)}
 .mbody{padding:10px 14px}.mbody b{font:400 26px Jua,sans-serif;margin-right:8px}.mbody p{margin:6px 0 0}
 .dexdetail{margin-top:12px}
+.dexextra{margin-top:12px;padding:12px;border-radius:14px;background:var(--soft);line-height:1.65}
+.dexextra h4{font:400 19px Jua,sans-serif;margin:8px 0 3px}
+.dexfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dexfacts span{padding:6px 8px;background:var(--card);border-radius:9px;font-size:14px}
+.dexextra .muted{font-size:13px}
 .dex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 @media(min-width:600px){.dex{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .dslot{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 2px 4px;border-radius:14px;background:var(--soft);border:2px solid var(--line);min-height:0;height:auto}
@@ -605,15 +607,6 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
   <div class="msg" id="ringMsg">지금 오면 포켓볼 3개!</div>
   <div class="kb" id="ringKids"></div>
   <button class="stopbtn" id="stopBtn">오늘 알람 끄기 (부모용)</button>
-</div>
-<div class="ov modal" id="bookOv" role="dialog" aria-label="스티커북">
-  <div class="sheet">
-    <h2><span id="bookTitle">스티커북</span><button id="bookClose" aria-label="닫기">닫기</button></h2>
-    <div class="muted" id="bookSub"></div>
-    <div class="row" style="margin-top:10px"><button id="bookPrev">‹ 이전 권</button><button id="bookNext">다음 권 ›</button></div>
-    <div class="book" id="bookGrid"></div>
-    <div class="detail" id="bookDetail" hidden></div>
-  </div>
 </div>
 <div class="ov modal" id="dexOv" role="dialog" aria-label="포켓몬 도감">
   <div class="sheet">
@@ -859,19 +852,19 @@ async function setPartner(k,p){partners={...partners,[k]:p};renderKids();renderH
 
 let celebrate={};
 function renderKids(){
-  $('kids').innerHTML=KIDS.map(k=>{const st=kstate(k.id),all=stickers(k.id),last=all[all.length-1],inBook=st.placed%BOOK,sk=(strikes[k.id]||{}).n|0;
+  $('kids').innerHTML=KIDS.map(k=>{const st=kstate(k.id),all=stickers(k.id),last=all[all.length-1],progress=st.placed%BOOK,sk=(strikes[k.id]||{}).n|0;
   return `<div class="kid"><div class="kidtop"><div class="av">${partnerArt(k.id)?kidArt(k.id):last?drawS(last):''}</div>
   <div><h3><span style="color:${k.color}">${k.name}</span><small>선물 ${Math.floor(st.placed/BOOK)}번</small></h3>
-  <div class="cnt">${inBook} <small>/ 50칸 · 도감 ${dexHave(k.id)}/${dexTotal()}</small></div><div class="bar"><i style="width:${inBook*2}%"></i></div></div></div>
-  ${celebrate[k.id]?'<div class="reward">🎁 50칸 완성! 선물 받을 시간!</div>':''}
-  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`포켓볼 ${st.eggs}개 열기!`:'포켓볼가 없어요'}</span></button>
-  <div class="row"><button class="bookbtn" data-book="${k.id}">📖 스티커북</button><button class="bookbtn" data-dex="${k.id}">🗂 도감</button></div>
+  <div class="cnt">${st.placed} <small>마리 획득 · 도감 ${dexHave(k.id)}/${dexTotal()}</small></div><div class="bar"><i style="width:${progress*2}%"></i></div><small class="muted">다음 보너스 포켓볼까지 ${BOOK-progress}회</small></div></div>
+  ${celebrate[k.id]?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}
+  <button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${eggSvg(k.id,0)}<span>${st.eggs?`포켓볼 ${st.eggs}개 열기!`:'포켓볼이 없어요'}</span></button>
+  <button class="dexbtn" data-dex="${k.id}">📖 포켓몬 도감 열기</button>
   <div class="tasks">${tasks.length?tasks.map(t=>`<button data-kid="${k.id}">${esc(t.name)}</button>`).join(''):'<span class="muted">항목을 추가해 주세요</span>'}</div>
   <div class="strk"><span>규칙 ${'⚠️'.repeat(Math.min(3,sk))}${'<i>○</i>'.repeat(Math.max(0,3-sk))} ${sk}/3</span><button data-strike="${k.id}">규칙 어김</button></div>
   <div class="row"><button data-undo="${k.id}" class="muted" style="min-height:36px;font-size:14px">포켓볼 하나 빼기</button></div></div>`}).join('');
   $('taskList').innerHTML=tasks.map(t=>`<li><span class="t">${esc(t.name)}</span><button class="x" data-deltask="${esc(t._id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>';
   renderRules();
-  if(bookKid)renderBook();if(dexKid)renderDex();
+  if(dexKid)renderDex();
   renderHMas();
   renderDash();
 }
@@ -885,7 +878,7 @@ async function addStar(kid,delta){
   if(delta>0){const k=KIDS.find(x=>x.id===kid);toast(`${eggSvg(kid,0)}<span>${k.name}: 포켓볼 ${delta}개 받았어!</span>`)}
   queue(kid,()=>db.doc('kids/'+kid).set(body)).then(()=>{if(pendK[kid]===body)delete pendK[kid]});
 }
-/* 스티커 한 장 빼기·넣기 (형제 선물, 규칙) — 스티커북 진행(선물 50칸)은 그대로 */
+/* 포켓몬 보유 수량 변경 (형제 선물, 규칙) — 50회 수집 보너스 진행은 유지 */
 function saveBook(k,n,arr){const bid=k+'_'+n,bdoc={kid:k,n,s:arr};books[k]=(books[k]||[]).filter(x=>x.n!==n).concat([{...bdoc,_id:bid}]);pendB[bid]=bdoc;
   queue(k,()=>db.doc('books/'+bid).set(bdoc)).then(()=>{if(pendB[bid]===bdoc)delete pendB[bid]})}
 function removeOne(k,key){const bs=(books[k]||[]).slice().sort((a,b)=>b.n-a.n);
@@ -897,28 +890,21 @@ function addOne(k,s){const bs=books[k]||[];const n=bs.length?Math.max(...bs.map(
 const EGGC={k1:['#5aa9ff','#2f6fd6','#ffd23f'],k2:['#ff8fc0','#e3508f','#ffd23f'],y:['#ffb238','#e07b12','#ff5f8a']};
 const eggI=(k,n)=>`<span class="ei">${eggSvg(k,0).repeat(n)}</span>`;
 function eggSvg(k,stage){
- const O='#26233a';
- const lift=stage>=2?-10:stage>=1?-4:0,tilt=stage>=2?-10:stage>=1?-3:0;
- return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true">`+
- (stage>=2?`<path d="M50 12L50 1M25 20L17 10M75 20L83 10M13 48L2 45M87 48L98 45" stroke="#fff3a8" stroke-width="5" stroke-linecap="round"/>`: '')+
- `<ellipse cx="50" cy="94" rx="31" ry="4" fill="#000" opacity=".15"/>`+
- `<g transform="translate(0 ${lift}) rotate(${tilt} 50 50)">`+
- `<circle cx="50" cy="50" r="39" fill="#fff" stroke="${O}" stroke-width="4"/>`+
- `<path d="M11 50A39 39 0 0 1 89 50L11 50Z" fill="#ef4148"/>`+
- `<path d="M11 50H89" stroke="${O}" stroke-width="7"/>`+
- `<circle cx="50" cy="50" r="12" fill="#fff" stroke="${O}" stroke-width="4"/>`+
- `<circle cx="50" cy="50" r="5" fill="#fff" stroke="${O}" stroke-width="2"/>`+
- `</g></svg>`
+ const O='#26233a',red='#ef4545',white='#fff',band='#26233a';
+ const topY=stage>=2?8:10,botY=stage>=2?57:50;
+ const rays=stage>=2?`<g stroke="#fff7b8" stroke-width="4" stroke-linecap="round" opacity=".95"><path d="M50 2V-7M18 13L10 5M82 13l8-8M5 50H-4M95 50h9M18 87l-8 8M82 87l8 8"/></g>`:'';
+ const seam=stage>=2?`<path d="M8 50Q50 61 92 50" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>`:'';
+ return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true">${rays}<g class="poke-bottom"><path d="M7 50A43 43 0 0 0 93 50A43 43 0 0 1 7 50Z" fill="${white}" stroke="${O}" stroke-width="4"/></g><g class="poke-top"><path d="M7 50A43 43 0 0 1 93 50A43 43 0 0 0 7 50Z" fill="${red}" stroke="${O}" stroke-width="4"/><path d="M8 50H92" stroke="${band}" stroke-width="9"/></g><g class="poke-center"><circle cx="50" cy="50" r="13" fill="${white}" stroke="${O}" stroke-width="5"/><circle cx="50" cy="50" r="6" fill="#f4f6fa" stroke="${O}" stroke-width="2"/></g>${stage>=1?'<path d="M24 23l8 5M76 23l-8 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':''}</svg>`
 }
 let eggKid=null,eggTaps=0,eggBusy=false;
 function openEgg(k){eggKid=k;eggTaps=0;renderEgg();$('eggOv').classList.add('show')}
 function renderEgg(res){
   const k=KIDS.find(x=>x.id===eggKid);if(!k)return;const st=kstate(eggKid);
   const nextBtns=`<div class="row" style="justify-content:center;margin-top:10px">${st.eggs?`<button class="go" id="eggNext">다음 포켓볼 열기 (${st.eggs}개)</button>`:''}<button id="eggDone">${st.eggs?'나중에':'닫기'}</button></div>`;
-  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 포켓볼 · 남은 포켓볼 ${st.eggs}개</p><button class="eggtap" id="eggTap" aria-label="포켓볼 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['톡톡 눌러서 열어보자!','톡! 조금 더!','뚜껑이 열리려고 해!'][eggTaps]||''}</p>`;return}
+  if(!res){$('eggBox').className='eggbox';$('eggBox').innerHTML=`<p class="egghint">${k.name}의 포켓볼 · 남은 포켓볼 ${st.eggs}개</p><button class="eggtap ${eggTaps===1?'shake':eggTaps===2?'glow':''}" id="eggTap" aria-label="포켓볼 열기">${eggSvg(eggKid,eggTaps)}</button><p class="egghint">${['포켓볼을 눌러보자!','첫 번째 흔들림! 한 번 더!','빛이 나고 있어! 마지막으로 눌러줘!'][eggTaps]||''}</p>`;return}
   if(res.s.c!=null){const nm=nameOf(res.s);$('eggBox').className='eggbox reveal r-n';
    $('eggBox').innerHTML=`<div class="big">${drawS(res.s)}</div><h3>${res.count===1?'새 스티커!':`또 나왔다! (${res.count}장째)`}</h3><div class="rname">${esc(nm)}</div>
-   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 선물 받을 시간!</div>':''}${nextBtns}`;return}
+   ${res.gift?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}${nextBtns}`;return}
   const m=MON.list[res.s.m],stg=res.s.e|0,nm=MON.nameOf(m.i,stg);
   const head=res.evolved?`진화했어! (${stg+1}단계)`:res.count===1?(m.st===1?'특별한 친구!':'새 친구!'):'또 만났다!';
   const hint=res.evolved?`${esc(MON.nameOf(m.i,stg-1))} → ${esc(nm)}`:(m.st>1&&stg<m.st-1?'한 장 더 모으면 진화!':m.st===1?'진화하지 않는 포켓몬이에요':'최종 진화 완료!');
@@ -926,7 +912,7 @@ function renderEgg(res){
   $('eggBox').innerHTML=`${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
    <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">${esc(m.e)} 속성</span>
    <p class="egghint">${hint}</p>${res.bonus?`<div class="reward">진화 보너스! 포켓볼 1개 ${eggI(eggKid,1)}</div>`:''}
-   ${res.gift?'<div class="reward">🎁 스티커북 50칸 완성! 선물 받을 시간!</div>':''}${nextBtns}`;
+   ${res.gift?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}${nextBtns}`;
 }
 function hatch(k){
   const st=kstate(k);if(!db||st.eggs<1)return null;
@@ -953,39 +939,11 @@ $('eggOv').addEventListener('click',e=>{
   if(e.target.closest('#eggNext')){eggTaps=0;renderEgg();return}
   if(e.target.closest('#eggTap')&&!eggBusy){
     eggTaps++;const egg=$('eggTap');egg.classList.remove('shake');void egg.offsetWidth;egg.classList.add('shake');
-    if(eggTaps<3){renderEgg();$('eggTap').classList.add('shake');return}
-    eggBusy=true;$('eggTap').classList.add('burst');
-    setTimeout(()=>{eggBusy=false;const res=hatch(eggKid);if(res)renderEgg(res);else{$('eggOv').classList.remove('show')}},450);
+    if(eggTaps<3){renderEgg();return}
+    eggBusy=true;$('eggTap').classList.add('opening');
+    setTimeout(()=>{eggBusy=false;const res=hatch(eggKid);if(res)renderEgg(res);else{$('eggOv').classList.remove('show')}},750);
   }
 });
-
-/* ---------- 스티커북 ---------- */
-let bookKid=null,bookNo=0,bookSel=-1;
-function openBook(kid){bookKid=kid;const P=stickers(kid).length;bookNo=Math.max(0,Math.floor(Math.max(0,P-1)/BOOK));bookSel=-1;renderBook();$('bookOv').classList.add('show')}
-function cardHtml(m,c,shinyOnly,sel){const mm=MON.list[m],top=stageFor(m,c),stages=mm.st===1?[1]:[...Array(mm.st).keys()];
-  const s0=sel!=null&&sel<=top?sel:Math.max(0,top);
-  const forms=stages.map((s,j)=>`${j?'<div class="arrow">→</div>':''}<div class="${s<=top?'':'sil'}">${MON.draw(m,{stage:s})}<small>${s<=top?esc(MON.nameOf(m,s)):'???'}</small></div>`).join('');
-  return `<div class="mcard" style="--ec:${mm.ec}"><div class="mhead"><span>${mm.st===1?'단일 포켓몬':mm.st+'단계 진화'}</span><span>${mm.g==='r'?'★ 레어':'일반'}</span></div>
-  <div class="mforms">${forms}</div>
-  <div class="mbody"><b>${esc(MON.nameOf(m,s0))}</b><span class="tag" style="background:${mm.ec}">${esc(mm.e)} 속성</span>
-  <p>${esc(mm.d)}</p><p class="muted">${c?`${c}장 모음 · ${mm.st===1?'진화하지 않는 포켓몬':top>=mm.st-1?'최종 진화 완료!':'한 장 더 모으면 진화!'}`:''}${shinyOnly?' · ✨ 반짝이도 있어요':''}</p></div></div>`}
-function renderBook(){
-  const k=KIDS.find(x=>x.id===bookKid);if(!k)return;const all=stickers(bookKid),P=all.length,start=bookNo*BOOK,maxNo=Math.floor(Math.max(0,P-1)/BOOK);
-  if(bookNo>maxNo)bookNo=maxNo;
-  $('bookTitle').textContent=`${k.name}의 스티커북 ${bookNo+1}권`;
-  const got=Math.min(BOOK,Math.max(0,P-start));
-  $('bookSub').textContent=got>=BOOK?'완성! 🎁':`${got}칸 모았어요 · ${BOOK-got}칸 남았어요`;
-  $('bookPrev').disabled=bookNo<=0;$('bookNext').disabled=bookNo>=maxNo;
-  let h='';for(let i=0;i<BOOK;i++){const idx=start+i,s=all[idx];h+=s?`<button class="slot f r-${s.r}${idx===P-1?' new':''}" data-slot="${idx}" aria-label="${esc(nameOf(s))}">${drawS(s)}</button>`:`<div class="slot">${i+1}</div>`}
-  $('bookGrid').innerHTML=h;
-  const d=$('bookDetail');const s=all[bookSel];
-  if(s){const dx=dexOf(bookKid)[skey(s)]||{n:0};d.hidden=false;d.innerHTML=s.c!=null?myCard(s.c,dx.n):(s.r!=='n'?`<div class="rbadge sm">${RNAME[s.r]}</div>`:'')+cardHtml(s.m,dx.n,dx.shiny,s.e|0)}else d.hidden=true;
-}
-$('bookClose').onclick=()=>{$('bookOv').classList.remove('show');bookKid=null};
-$('bookOv').addEventListener('click',e=>{if(e.target===$('bookOv')){$('bookOv').classList.remove('show');bookKid=null}});
-$('bookPrev').onclick=()=>{bookNo--;bookSel=-1;renderBook()};
-$('bookNext').onclick=()=>{bookNo++;bookSel=-1;renderBook()};
-$('bookGrid').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){bookSel=Number(b.dataset.slot);renderBook();$('bookDetail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 
 /* ---------- 도감 (포켓몬 × 진화 단계) ---------- */
 let dexKid=null,dexSel=-1;
@@ -1006,7 +964,30 @@ function renderDex(){
     return own?`<button class="dslot${m.g==='r'?' rr':''}${e.s===2?' s3':''}" data-dex-i="${idx}"><span class="no">${idx+1}</span>${MON.draw(e.m,{stage:e.s})}${x.shiny?'<span class="sh">✨</span>':''}${x.n>1&&(m.st===1||e.s===Math.min(m.st-1,x.n-1))?`<span class="mycnt">x${x.n}</span>`:''}<span class="nm">${esc(MON.nameOf(e.m,e.s))}</span></button>`
     :`<div class="dslot sil"><span class="no">${idx+1}</span>${MON.draw(e.m,{stage:e.s})}<span class="nm">???</span></div>`}).join('');
   const d=$('dexDetail');const e=typeof dexSel==='number'&&dexSel>=0?MON.dex[dexSel]:null;
-  if(e&&dx[e.m]){d.hidden=false;d.innerHTML=cardHtml(e.m,dx[e.m].n,dx[e.m].shiny,e.s)+dexActions(dexKid,String(e.m),e.s,dx[e.m].n)}else d.hidden=true;
+  if(e&&dx[e.m]){d.hidden=false;d.innerHTML=cardHtml(e.m,dx[e.m].n,dx[e.m].shiny,e.s)+`<div class="dexextra" id="dexExtra">포켓몬의 상세 정보를 불러오는 중이에요…</div>`+dexActions(dexKid,String(e.m),e.s,dx[e.m].n);loadDexDetails(e.m,e.s)}else d.hidden=true;
+}
+const TYPE_KO={normal:'노말',fire:'불꽃',water:'물',electric:'전기',grass:'풀',ice:'얼음',fighting:'격투',poison:'독',ground:'땅',flying:'비행',psychic:'에스퍼',bug:'벌레',rock:'바위',ghost:'고스트',dragon:'드래곤',dark:'악',steel:'강철',fairy:'페어리'};
+const dexDetailCache={};
+async function loadDexDetails(mi,stage){
+ const box=$('dexExtra');if(!box)return;
+ const mon=MON.list[mi],pid=mon&&mon.ids[stage]||mon&&mon.pid;if(!pid)return;
+ if(dexDetailCache[pid]){box.innerHTML=dexDetailCache[pid];return}
+ try{
+  const [p,sp]=await Promise.all([fetch(`https://pokeapi.co/api/v2/pokemon/${pid}`).then(r=>{if(!r.ok)throw Error('pokemon');return r.json()}),fetch(`https://pokeapi.co/api/v2/pokemon-species/${pid}`).then(r=>{if(!r.ok)throw Error('species');return r.json()})]);
+  const ko=(arr)=>{const x=(arr||[]).find(v=>v.language&&v.language.name==='ko');return x?x.name:''};
+  const genus=ko(sp.genera)||'포켓몬';
+  const flavor=(sp.flavor_text_entries||[]).filter(x=>x.language&&x.language.name==='ko').map(x=>x.flavor_text.replace(/[\n\f]/g,' ')).filter(Boolean).slice(-2)[0]||'이 포켓몬에 대한 한국어 생태 설명을 찾지 못했어요.';
+  const types=p.types.map(x=>TYPE_KO[x.type.name]||x.type.name).join(' · ');
+  const abilityRows=await Promise.all(p.abilities.slice(0,3).map(async x=>{try{const a=await fetch(x.ability.url).then(r=>r.json());return ko(a.names)||x.ability.name}catch(_){return x.ability.name}}));
+  const moveRows=await Promise.all(p.moves.slice(0,4).map(async x=>{try{const a=await fetch(x.move.url).then(r=>r.json());return ko(a.names)||x.move.name}catch(_){return x.move.name}}));
+  const abilities=abilityRows.join(' · ');
+  const moves=moveRows.join(' · ');
+  const ev=mon.names.join(' → ');
+  const habitatName={cave:'동굴',forest:'숲',grassland:'초원',mountain:'산',rare:'희귀한 장소',rough_terrain:'험한 지형',sea:'바다',urban:'도시',waters_edge:'물가'};
+  const habitat=sp.habitat&&sp.habitat.name?(habitatName[sp.habitat.name]||sp.habitat.name):'정보 없음';
+  const html=`<h4>포켓몬 기본 정보</h4><div class="dexfacts"><span>분류: ${esc(genus)}</span><span>타입: ${esc(types)}</span><span>키: ${(p.height/10).toFixed(1)} m</span><span>몸무게: ${(p.weight/10).toFixed(1)} kg</span><span>특성: ${esc(abilities)}</span><span>서식지: ${esc(habitat)}</span><span>도감 번호: No. ${String(pid).padStart(4,'0')}</span></div><h4>생태와 특징</h4><p>${esc(flavor)}</p><h4>대표 기술</h4><p>${esc(moves)}</p><h4>진화 정보</h4><p>${esc(ev)}${mon.st>1?' 순서로 진화해요.':''}</p><p class="muted">키·몸무게·특성·분류·생태 정보는 PokéAPI 자료를 바탕으로 표시해요.</p>`;
+  dexDetailCache[pid]=html;if($('dexExtra')===box)box.innerHTML=html;
+ }catch(err){box.innerHTML='<p>상세 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. 포켓몬의 타입과 진화 정보는 위에 표시되어 있어요.</p>'}
 }
 $('dexClose').onclick=()=>{$('dexOv').classList.remove('show');dexKid=null};
 $('dexOv').addEventListener('click',e=>{if(e.target===$('dexOv')){$('dexOv').classList.remove('show');dexKid=null;return}
@@ -1124,7 +1105,6 @@ $('pDel').onclick=async()=>{
 /* ---------- 공통 클릭 ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.book){openBook(d.book);return}
   if(d.dex){openDex(d.dex);return}
   if(d.hatch){if(kstate(d.hatch).eggs)openEgg(d.hatch);return}
   if(d.strike){askStrike(d.strike);return}
@@ -1512,7 +1492,7 @@ function renderMgr(){
   if(!msCfg)return;for(const b of $('mgDay').children)b.classList.toggle('on',b.dataset.d===mgDay);
   $('mgGroups').innerHTML=(msCfg[mgDay]||[]).map((g,gi)=>`<div class="mggroup"><b>${esc(g.n)}</b><ul class="list">${g.i.map(x=>`<li><span class="t">${esc(x.name)}</span><button class="x" data-mgdel="${gi}:${esc(x.id)}" aria-label="삭제">×</button></li>`).join('')||'<li class="empty">항목이 없어요</li>'}</ul>
     <form class="row" data-mgadd="${gi}"><input placeholder="새 미션 이름" required><button>추가</button></form></div>`).join('');
-  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 포켓볼 1개`:'미션이 없으면 그날은 마감 포켓볼가 없어요'}
+  const tot=(msCfg[mgDay]||[]).reduce((a,g)=>a+g.i.length,0);$('mgInfo').textContent=tot?`전체 ${tot}개 · ${Math.ceil(tot*PASS)}개 이상 하면 포켓볼 1개`:'미션이 없으면 그날은 마감 포켓볼이 없어요'}
 async function saveMs(){renderMs();renderMgr();try{await db.doc('missioncfg/main').set(msCfg)}catch(e){fail(e)}}
 $('mgDay').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){mgDay=b.dataset.d;renderMgr()}});
 $('mgGroups').addEventListener('click',e=>{const b=e.target.closest('[data-mgdel]');if(!b)return;const[gi,id]=b.dataset.mgdel.split(':');const cfg=JSON.parse(JSON.stringify(msCfg));cfg[mgDay][+gi].i=cfg[mgDay][+gi].i.filter(x=>x.id!==id);msCfg=cfg;saveMs()});
@@ -1802,7 +1782,7 @@ function renderSch(){const t=new Date(),m=new Date();m.setDate(t.getDate()+1);co
 function renderDMs(){if(!msCfg){$('dMsBody').innerHTML='<p class="empty">불러오는 중…</p>';return}const d=new Date();
   $('dMsBody').innerHTML=KIDS.map(k=>{const s=scoreOf(msChk,k.id,d),cl=(msChk.closed||{})[k.id];return`<div class="dms" style="--kc:${k.color}"><div class="av">${kidArt(k.id,s.total&&s.pct>=PASS?'happy':'idle')}</div><div style="flex:1"><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${s.done}/${s.total} · ${Math.round(s.pct*100)}%${cl?(cl.egg?' · 상자 받음':' · 마감'):''}</span><div class="bar"><i style="width:${s.pct*100}%"></i><em></em></div></div></div>`}).join('')+`<p class="muted" style="margin:4px 0 0">${isWd(d)?'85% 넘으면 잘 시간에 포켓볼 1개':'85% 넘는 순간 포켓볼 1개'}</p>`}
 function renderDKids(){$('dKidBody').innerHTML=KIDS.map(k=>{const st=kstate(k.id),dex=dexHave(k.id),mn=partnerName(k.id);
-  return`<div class="dkid"><div class="av">${kidArt(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 포켓볼 ${st.eggs}개</div><div class="muted">${myOn()?'스티커':'포켓몬'} ${dex}/${dexTotal()} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'포켓볼 열기':'포켓볼 없음'}</button></div>`}).join('')}
+  return`<div class="dkid"><div class="av">${kidArt(k.id,st.eggs?'happy':'idle')}</div><div><b style="color:${k.color}">${esc(k.name)}</b> <span class="muted">${esc(mn)}</span><div class="eg">${eggSvg(k.id,0)} 포켓볼 ${st.eggs}개</div><div class="muted">${myOn()?'스티커':'포켓몬'} ${dex}/${dexTotal()} · 스티커 ${st.placed%BOOK}/${BOOK}</div></div><button class="eggbtn${st.eggs?' has':''}" data-hatch="${k.id}" ${st.eggs?'':'disabled'}>${st.eggs?'상자 열기':'상자 없음'}</button></div>`}).join('')}
 function renderDDd(){const rows=ddays.map(x=>({...x,next:nextDate(x)})).filter(x=>x.next&&dayDiff(x.next)>=0).sort((a,b)=>a.next-b.next).slice(0,6);
   $('dDdList').innerHTML=rows.length?rows.map(x=>{const n=dayDiff(x.next);return`<li><span class="dn">${n===0?'D-DAY':'D-'+n}</span><span>${esc(x.title)}</span><span class="dt">${x.next.getMonth()+1}/${x.next.getDate()}</span></li>`}).join(''):'<li class="empty">다가오는 날이 없어요</li>'}
 function renderDShop(){const s=shop.filter(x=>!x.done).sort((a,b)=>a.ts-b.ts);
