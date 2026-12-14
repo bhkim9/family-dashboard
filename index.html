@@ -595,7 +595,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 @media(min-width:600px){#dexGrid.dex{grid-template-columns:repeat(8,minmax(0,1fr))}}
 #dexGrid .dslot{box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;overflow:hidden}
 #dexGrid .dslot>svg{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;flex:none}
-#dexGrid .dslot.sil>svg,#dexGrid .dslot.sil>svg image{filter:brightness(0)!important;opacity:.14!important}
+/* 미수집 포켓몬: SVG 전체가 아니라 포켓몬 이미지에만 검정 실루엣 적용 */
+#dexGrid .dslot.sil>svg{filter:none!important;opacity:1!important}
+#dexGrid .dslot.sil>svg image{filter:brightness(0) saturate(100%)!important;opacity:1!important}
 #dexGrid .dslot .nm{display:block;width:100%;font-size:13px;line-height:1.25;text-align:center}
 
  .adultov{z-index:95;background:rgba(15,18,30,.6);padding:max(40px,env(safe-area-inset-top)) 16px}
@@ -978,24 +980,35 @@ const TYPE_KO={normal:'노말',fire:'불꽃',water:'물',electric:'전기',grass
 const dexDetailCache={};
 async function loadDexDetails(mi,stage){
  const box=$('dexExtra');if(!box)return;
- const mon=MON.list[mi],pid=mon&&mon.ids[stage]||mon&&mon.pid;if(!pid)return;
+ const mon=MON.list[mi],pid=mon&&(mon.ids[stage]||mon.pid);if(!mon||!pid)return;
+ const escText=esc;
+ const typeLocal=mon.e||'정보 없음';
+ const descLocal=mon.d||'이 포켓몬만의 특별한 특징을 알아보세요.';
+ const evoLocal=(mon.names||[mon.n]).filter(Boolean).join(' → ');
+ const localHtml=`<h4>포켓몬 기본 정보</h4><div class="dexfacts"><span>타입: ${escText(typeLocal)}</span><span>도감 번호: No. ${String(pid).padStart(4,'0')}</span><span>진화 단계: ${stage+1} / ${mon.st}</span></div><h4>생태와 특징</h4><p>${escText(descLocal)}</p><h4>진화 정보</h4><p>${escText(evoLocal)}${mon.st>1?' 순서로 진화해요.':' 진화하지 않는 포켓몬이에요.'}</p><p class="muted">추가 정보(분류·키·몸무게·특성·기술)는 온라인 도감 자료를 불러오고 있어요.</p>`;
  if(dexDetailCache[pid]){box.innerHTML=dexDetailCache[pid];return}
+ // 네트워크 연결 여부와 관계없이 포켓몬의 기본 정보부터 즉시 표시합니다.
+ box.innerHTML=localHtml;
  try{
-  const [p,sp]=await Promise.all([fetch(`https://pokeapi.co/api/v2/pokemon/${pid}`).then(r=>{if(!r.ok)throw Error('pokemon');return r.json()}),fetch(`https://pokeapi.co/api/v2/pokemon-species/${pid}`).then(r=>{if(!r.ok)throw Error('species');return r.json()})]);
-  const ko=(arr)=>{const x=(arr||[]).find(v=>v.language&&v.language.name==='ko');return x?x.name:''};
+  const getJson=async url=>{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+  const [p,sp]=await Promise.all([getJson(`https://pokeapi.co/api/v2/pokemon/${pid}`),getJson(`https://pokeapi.co/api/v2/pokemon-species/${pid}`)]);
+  const ko=arr=>{const x=(arr||[]).find(v=>v.language&&v.language.name==='ko');return x?x.name:''};
   const genus=ko(sp.genera)||'포켓몬';
-  const flavor=(sp.flavor_text_entries||[]).filter(x=>x.language&&x.language.name==='ko').map(x=>x.flavor_text.replace(/[\n\f]/g,' ')).filter(Boolean).slice(-2)[0]||'이 포켓몬에 대한 한국어 생태 설명을 찾지 못했어요.';
+  const flavor=(sp.flavor_text_entries||[]).filter(x=>x.language&&x.language.name==='ko').map(x=>x.flavor_text.replace(/[\n\f]/g,' ')).filter(Boolean).slice(-1)[0]||descLocal;
   const types=p.types.map(x=>TYPE_KO[x.type.name]||x.type.name).join(' · ');
-  const abilityRows=await Promise.all(p.abilities.slice(0,3).map(async x=>{try{const a=await fetch(x.ability.url).then(r=>r.json());return ko(a.names)||x.ability.name}catch(_){return x.ability.name}}));
-  const moveRows=await Promise.all(p.moves.slice(0,4).map(async x=>{try{const a=await fetch(x.move.url).then(r=>r.json());return ko(a.names)||x.move.name}catch(_){return x.move.name}}));
-  const abilities=abilityRows.join(' · ');
-  const moves=moveRows.join(' · ');
-  const ev=mon.names.join(' → ');
+  const getNames=async rows=>Promise.all(rows.map(async x=>{try{const a=await getJson(x.url);return ko(a.names)||x.name}catch(_){return x.name}}));
+  const [abilities,moves]=await Promise.all([
+   getNames(p.abilities.slice(0,2).map(x=>({url:x.ability.url,name:x.ability.name}))),
+   getNames(p.moves.slice(0,3).map(x=>({url:x.move.url,name:x.move.name})))
+  ]);
   const habitatName={cave:'동굴',forest:'숲',grassland:'초원',mountain:'산',rare:'희귀한 장소',rough_terrain:'험한 지형',sea:'바다',urban:'도시',waters_edge:'물가'};
   const habitat=sp.habitat&&sp.habitat.name?(habitatName[sp.habitat.name]||sp.habitat.name):'정보 없음';
-  const html=`<h4>포켓몬 기본 정보</h4><div class="dexfacts"><span>분류: ${esc(genus)}</span><span>타입: ${esc(types)}</span><span>키: ${(p.height/10).toFixed(1)} m</span><span>몸무게: ${(p.weight/10).toFixed(1)} kg</span><span>특성: ${esc(abilities)}</span><span>서식지: ${esc(habitat)}</span><span>도감 번호: No. ${String(pid).padStart(4,'0')}</span></div><h4>생태와 특징</h4><p>${esc(flavor)}</p><h4>대표 기술</h4><p>${esc(moves)}</p><h4>진화 정보</h4><p>${esc(ev)}${mon.st>1?' 순서로 진화해요.':''}</p><p class="muted">키·몸무게·특성·분류·생태 정보는 PokéAPI 자료를 바탕으로 표시해요.</p>`;
+  const html=`<h4>포켓몬 기본 정보</h4><div class="dexfacts"><span>분류: ${escText(genus)}</span><span>타입: ${escText(types)}</span><span>키: ${(p.height/10).toFixed(1)} m</span><span>몸무게: ${(p.weight/10).toFixed(1)} kg</span><span>특성: ${escText(abilities.join(' · '))}</span><span>서식지: ${escText(habitat)}</span><span>도감 번호: No. ${String(pid).padStart(4,'0')}</span></div><h4>생태와 특징</h4><p>${escText(flavor)}</p><h4>대표 기술</h4><p>${escText(moves.join(' · '))}</p><h4>진화 정보</h4><p>${escText(evoLocal)}${mon.st>1?' 순서로 진화해요.':' 진화하지 않는 포켓몬이에요.'}</p><p class="muted">포켓몬 기본 정보는 PokéAPI 자료와 도감 정보를 바탕으로 표시해요.</p>`;
   dexDetailCache[pid]=html;if($('dexExtra')===box)box.innerHTML=html;
- }catch(err){box.innerHTML='<p>상세 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. 포켓몬의 타입과 진화 정보는 위에 표시되어 있어요.</p>'}
+ }catch(err){
+  // API가 차단되거나 오프라인이어도 로컬 기본 정보는 그대로 남깁니다.
+  if($('dexExtra')===box)box.innerHTML=localHtml+`<p class="muted">온라인 상세 정보를 불러오지 못했지만 기본 정보는 표시하고 있어요.</p>`;
+ }
 }
 $('dexClose').onclick=()=>{$('dexOv').classList.remove('show');dexKid=null};
 $('dexOv').addEventListener('click',e=>{if(e.target===$('dexOv')){$('dexOv').classList.remove('show');dexKid=null;return}
