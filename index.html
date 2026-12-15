@@ -634,8 +634,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 #dexGrid .dslot{box-sizing:border-box;width:100%;min-width:0;min-height:0;height:auto;overflow:hidden}
 #dexGrid .dslot>svg{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;flex:none}
 /* 미수집 포켓몬: SVG 전체를 단색 실루엣으로 표시해 기기별 렌더링 차이를 방지 */
-#dexGrid .dslot.sil>svg{filter:brightness(0)!important;-webkit-filter:brightness(0)!important;opacity:.18!important}
-#dexGrid .dslot.sil>svg *{filter:none!important;-webkit-filter:none!important}
+#dexGrid .dslot.sil>svg{filter:none!important;-webkit-filter:none!important;opacity:1!important}
+#dexGrid .dslot.sil .pokemon-silhouette{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:brightness(0) contrast(100%);-webkit-filter:brightness(0) contrast(100%);opacity:1!important;}
+#dexGrid .dslot.sil{background:var(--soft)}
 #dexGrid .dslot .nm{display:block;width:100%;font-size:13px;line-height:1.25;text-align:center}
 
  .adultov{z-index:95;background:rgba(15,18,30,.6);padding:max(40px,env(safe-area-inset-top)) 16px}
@@ -804,7 +805,7 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .myit b{display:block;font:400 17px Jua,sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .myit .x{position:absolute;right:2px;top:2px;background:#fff;border-radius:50%}
 </style>
-<script src="monsters.js?v=2026.12.15-nationaldex1"></script>
+<script src="monsters.js?v=2026.12.15-fix2"></script>
 <script src="mascots.js?v=2026.12.14-4"></script>
 
 <script>
@@ -990,7 +991,7 @@ function eggSvg(k,stage,kind=pickBallType()){
  else if(kind==='cherish')mark=`<path d="M50 17l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${b.accent}"/>`;
  const rays=stage>=2?`<g stroke="#fff7b8" stroke-width="4" stroke-linecap="round" opacity=".95"><path d="M50 2V-7M18 13L10 5M82 13l8-8M5 50H-4M95 50h9M18 87l-8 8M82 87l8 8"/></g>`:'';
  const seam=stage>=2?`<path d="M8 50Q50 61 92 50" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>`:'';
- return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true"><defs>${top}${bot}${shine}<radialGradient id="${uid}rim" cx="35%" cy="20%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#080d18" stop-opacity=".48"/></radialGradient><radialGradient id="${uid}button" cx="30%" cy="22%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#dfe6ef"/><stop offset=".72" stop-color="#8b98aa"/><stop offset="1" stop-color="#3c4655"/></radialGradient><clipPath id="${uid}clip"><circle cx="50" cy="49" r="43"/></clipPath></defs>${rays}<ellipse cx="50" cy="94" rx="32" ry="4.5" fill="#101827" opacity=".28"/><circle cx="50" cy="49" r="44" fill="#202938"/><g clip-path="url(#${uid}clip)"><path d="M5 49H95V96H5Z" fill="url(#${uid}b)"/><g class="poke-bottom"><path d="M5 49A45 45 0 0 0 95 49V98H5Z" fill="url(#${uid}b)"/></g><g class="poke-top"><path d="M5 49A45 45 0 0 1 95 49V49H5Z" fill="url(#${uid}t)"/><path d="M12 39Q20 9 49 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".48"/><path d="M18 29Q28 15 43 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>${mark}</g><path d="M5 49H95" stroke="#101722" stroke-width="9"/><path d="M7 46.5H93" stroke="#fff" stroke-width="1.8" opacity=".28"/><ellipse cx="35" cy="25" rx="25" ry="15" fill="url(#${uid}s)"/><circle cx="50" cy="49" r="43" fill="url(#${uid}rim)"/></g><circle cx="50" cy="49" r="43.5" fill="none" stroke="#111a27" stroke-width="3.5"/><circle cx="50" cy="49" r="41.5" fill="none" stroke="#fff" stroke-width="1" opacity=".34"/><g class="poke-center"><circle cx="50" cy="49" r="15.5" fill="#111827" opacity=".32"/><circle cx="50" cy="49" r="13.5" fill="#263243" stroke="#101722" stroke-width="2.5"/><circle cx="50" cy="49" r="10.5" fill="url(#${uid}button)" stroke="#dce4ed" stroke-width="1.6"/><circle cx="50" cy="49" r="6.1" fill="#f9fbff" stroke="#738196" stroke-width="1.2"/><ellipse cx="47.5" cy="45.5" rx="3.2" ry="2" fill="#fff" opacity=".9"/></g>${seam}</svg>`
+ return `<svg viewBox="0 0 100 100" class="egg" aria-hidden="true"><defs>${top}${bot}${shine}<radialGradient id="${uid}rim" cx="35%" cy="20%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#080d18" stop-opacity=".48"/></radialGradient><radialGradient id="${uid}button" cx="30%" cy="22%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#dfe6ef"/><stop offset=".72" stop-color="#8b98aa"/><stop offset="1" stop-color="#3c4655"/></radialGradient><clipPath id="${uid}clip"><circle cx="50" cy="49" r="43"/></clipPath></defs>${rays}<ellipse cx="50" cy="94" rx="32" ry="4.5" fill="#101827" opacity=".28"/><circle cx="50" cy="49" r="44" fill="#202938"/><g clip-path="url(#${uid}clip)"><path d="M5 49H95V96H5Z" style="fill:#e8edf4"/><g class="poke-bottom"><path d="M5 49A45 45 0 0 0 95 49V98H5Z" style="fill:#e8edf4"/></g><g class="poke-top"><path d="M5 49A45 45 0 0 1 95 49V49H5Z" style="fill:${b.mid}"/><path d="M8 49A42 42 0 0 1 92 49V49H8Z" style="fill:${b.top};opacity:.24"/><path d="M12 39Q20 9 49 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".48"/><path d="M18 29Q28 15 43 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>${mark}</g><path d="M5 49H95" stroke="#101722" stroke-width="9"/><path d="M7 46.5H93" stroke="#fff" stroke-width="1.8" opacity=".28"/><ellipse cx="35" cy="25" rx="25" ry="15" fill="url(#${uid}s)"/><circle cx="50" cy="49" r="43" fill="url(#${uid}rim)"/></g><circle cx="50" cy="49" r="43.5" fill="none" stroke="#111a27" stroke-width="3.5"/><circle cx="50" cy="49" r="41.5" fill="none" stroke="#fff" stroke-width="1" opacity=".34"/><g class="poke-center"><circle cx="50" cy="49" r="15.5" fill="#111827" opacity=".32"/><circle cx="50" cy="49" r="13.5" fill="#263243" stroke="#101722" stroke-width="2.5"/><circle cx="50" cy="49" r="10.5" fill="url(#${uid}button)" stroke="#dce4ed" stroke-width="1.6"/><circle cx="50" cy="49" r="6.1" fill="#f9fbff" stroke="#738196" stroke-width="1.2"/><ellipse cx="47.5" cy="45.5" rx="3.2" ry="2" fill="#fff" opacity=".9"/></g>${seam}</svg>`
 }
 let eggKid=null,eggTaps=0,eggBusy=false;
 function openEgg(k){eggKid=k;eggTaps=0;activeBallType=pickBallType();renderEgg();$('eggOv').classList.add('show')}
@@ -1087,7 +1088,7 @@ function renderDex(){
   $('dexTitle').textContent=`${k.name}의 포켓몬 도감`;$('dexSub').textContent=`${dexHave(dexKid)} / ${MON.dexCount}칸 · 최종 모습 ${fin}마리`;
   $('dexGrid').innerHTML=MON.dex.map((e,idx)=>{const m=MON.list[e.m],x=dx[e.m],own=x&&(m.st===1||x.n>=e.s+1);
     return own?`<button class="dslot${m.g==='r'?' rr':''}${e.s===2?' s3':''}" data-dex-i="${idx}"><span class="no">${idx+1}</span>${MON.draw(e.m,{stage:e.s})}${x.shiny?'<span class="sh">✨</span>':''}${x.n>1&&(m.st===1||e.s===Math.min(m.st-1,x.n-1))?`<span class="mycnt">x${x.n}</span>`:''}<span class="nm">${esc(MON.nameOf(e.m,e.s))}</span></button>`
-    :`<div class="dslot sil"><span class="no">${idx+1}</span>${MON.draw(e.m,{stage:e.s})}<span class="nm">???</span></div>`}).join('');
+    :`<div class="dslot sil"><span class="no">${idx+1}</span>${MON.silhouette(e.m,e.s)}<span class="nm">???</span></div>`}).join('');
   const d=$('dexDetail');const e=typeof dexSel==='number'&&dexSel>=0?MON.dex[dexSel]:null;
   if(e&&dx[e.m]){d.hidden=false;d.innerHTML=cardHtml(e.m,dx[e.m].n,dx[e.m].shiny,e.s)+`<div class="dexextra" id="dexExtra">포켓몬의 상세 정보를 불러오는 중이에요…</div>`+dexActions(dexKid,String(e.m),e.s,dx[e.m].n);loadDexDetails(e.m,e.s)}else d.hidden=true;
 }

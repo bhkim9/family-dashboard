@@ -54,6 +54,14 @@ function draw(i,opt={}){
     ${sparkle}
   </svg>`;
 }
+function silhouette(i,stage=0){
+  const item=MON.list[i];
+  if(!item)return '';
+  const safeStage=item.st===1?0:Math.max(0,Math.min(item.st-1,stage|0));
+  const pid=item.ids[safeStage]||item.pid;
+  const label=(item.names[safeStage]||item.n||'미수집 포켓몬').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  return `<img class="pokemon-silhouette" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png" alt="${label} 실루엣" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+}
 const MON={
   list:LIST,
   count:LIST.length,
@@ -62,6 +70,7 @@ const MON={
   nameOf,
   maxStage:i=>MON.list[i]?(MON.list[i].st===1?1:MON.list[i].st-1):0,
   draw,
+  silhouette,
   normal:LIST.filter(x=>x.g!=="r").map(x=>x.i),
   rare:LIST.filter(x=>x.g==="r").map(x=>x.i),
   catalogReady:false,
@@ -104,7 +113,12 @@ MON.catalogReadyPromise=(async()=>{
       const id=m.ids[st],target=MON.list.findIndex((x,i)=>i>=LIST.length&&x.pid===id);
       if(target>=0)legacyMap[m.i+'_'+st]=target;
     }}
-    MON.canonicalize=(i,stage=0)=>legacyMap[i+'_'+stage]??i;
+    MON.canonicalize=(i,stage=0)=>{
+      const old=LIST[Number(i)];
+      if(!old)return i;
+      const normalized=old.st===1?0:Math.max(0,Math.min(old.st-1,Number(stage)||0));
+      return legacyMap[i+'_'+normalized]??i;
+    };
     MON.dex.splice(0,MON.dex.length,...newDex);
     MON.dexCount=newDex.length;MON.count=MON.list.length;
     MON.normal=normal;MON.rare=rare;MON.catalogReady=true;
