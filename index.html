@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 가족 대시보드</title>
-<script>window.FD_VER="2026.12.14-4";window.FD_VER_TXT="12월 14일 업데이트 (까만 화면·잠금 후 바로 실행)";</script>
+<script>window.FD_VER="2026.12.16-1";window.FD_VER_TXT="12월 16일 업데이트 (도감·속성·진화 연결 수정)";</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -635,7 +635,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 #dexGrid .dslot>svg{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:1;flex:none}
 /* 미수집 포켓몬: SVG 전체를 단색 실루엣으로 표시해 기기별 렌더링 차이를 방지 */
 #dexGrid .dslot.sil>svg{filter:none!important;-webkit-filter:none!important;opacity:1!important}
-#dexGrid .dslot.sil .pokemon-silhouette{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:brightness(0) contrast(100%);-webkit-filter:brightness(0) contrast(100%);opacity:1!important;}
+#dexGrid .dslot.sil .pokemon-silhouette{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:grayscale(1) brightness(.72) contrast(.88);-webkit-filter:grayscale(1) brightness(.72) contrast(.88);opacity:.82!important;}
 #dexGrid .dslot.sil{background:var(--soft)}
 #dexGrid .dslot .nm{display:block;width:100%;font-size:13px;line-height:1.25;text-align:center}
 
@@ -805,7 +805,7 @@ body[data-tab=dash] main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto
 .myit b{display:block;font:400 17px Jua,sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .myit .x{position:absolute;right:2px;top:2px;background:#fff;border-radius:50%}
 </style>
-<script src="monsters.js?v=2026.12.15-fix2"></script>
+<script src="monsters.js?v=2026.12.16-1"></script>
 <script src="mascots.js?v=2026.12.14-4"></script>
 
 <script>
@@ -1007,7 +1007,7 @@ function renderEgg(res){
   const hint=res.evolved?`${esc(MON.nameOf(m.i,stg-1))} → ${esc(nm)}`:(m.st>1&&stg<m.st-1?'한 장 더 모으면 진화!':m.st===1?'진화하지 않는 포켓몬이에요':'최종 진화 완료!');
   $('eggBox').className='eggbox reveal r-'+res.s.r+(m.g==='r'?' legendary':'');
   $('eggBox').innerHTML=`<div class="muted">${ballInfo().name}에서 나왔어요</div>${res.s.r!=='n'?`<div class="rbadge">${res.s.r==='s'?'✨ 반짝이!! ✨':'★ 레어! ★'}</div>`:''}<div class="big">${drawS(res.s)}</div>
-   <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">${m.e==='정보 조회'?'타입은 도감에서 확인':esc(m.e)+' 속성'}</span>
+   <h3>${head}</h3><div class="rname">${esc(nm)}</div><span class="tag" style="background:${m.ec}">타입은 도감에서 확인</span>
    <p class="egghint">${hint}</p>${res.bonus?`<div class="reward">진화 보너스! 포켓볼 1개 ${eggI(eggKid,1)}</div>`:''}
    ${res.gift?'<div class="reward">🎁 포켓몬 50회 수집 보너스 포켓볼!</div>':''}${nextBtns}`;
 }
@@ -2045,44 +2045,7 @@ let loadTimer=0;
   loadTimer=setTimeout(()=>{if(!gotData)$('status').textContent='데이터 연결이 늦어지고 있어요. 잠시만요…'},15000);
   if(db&&db.doc('meta/settings').get)db.doc('meta/settings').get({source:'server'}).then(()=>{gotData=true;clearTimeout(loadTimer);if(/늦어지고/.test($('status').textContent))$('status').textContent=''}).catch(()=>{});
   if(!db){clearTimeout(loadTimer);$('status').textContent='로그인하면 가족과 함께 저장하고 볼 수 있어요';return}
-  // 2026-12-14: 기존 몬스터 수집 기록만 포켓몬 수집과 분리해 1회 초기화.
-  // 사용자 제작 스티커(c), 파트너로 지정한 사용자 스티커, 가족의 다른 데이터는 보존.
-  try{
-    const resetRef=db.doc('meta/pokemon-reset-v1');
-    let resetSnap;
-    try{resetSnap=await resetRef.get({source:'server'})}catch(_){resetSnap=await resetRef.get()}
-    if(!resetSnap.exists){
-      const bookCol=db.collection('books');
-      let bookSnap;
-      try{bookSnap=await bookCol.get({source:'server'})}catch(_){bookSnap=await bookCol.get()}
-      const customCounts={};
-      for(let i=0;i<bookSnap.docs.length;i+=400){
-        const batch=db.batch();
-        for(const doc of bookSnap.docs.slice(i,i+400)){
-          const data=doc.data()||{};
-          const keep=(Array.isArray(data.s)?data.s:[]).filter(x=>x&&x.c!=null);
-          if(keep.length){batch.set(doc.ref,{...data,s:keep});customCounts[data.kid]=(customCounts[data.kid]||0)+keep.length}
-          else batch.delete(doc.ref);
-        }
-        await batch.commit();
-      }
-      for(const kid of KIDS){
-        // merge로 eggs/placed만 바꾸고 아이 문서의 나머지 필드는 보존.
-        await db.doc('kids/'+kid.id).set({v:2,eggs:0,placed:customCounts[kid.id]||0},{merge:true});
-        const partnerRef=db.doc('partner/'+kid.id);
-        let partnerSnap;
-        try{partnerSnap=await partnerRef.get({source:'server'})}catch(_){partnerSnap=await partnerRef.get()}
-        if(partnerSnap.exists&&partnerSnap.data().m!=null)await partnerRef.delete();
-        await db.doc('evob/'+kid.id).delete();
-      }
-      await resetRef.set({done:true,at:Date.now(),scope:'pokemon-collection-only'});
-    }
-  }catch(err){
-    clearTimeout(loadTimer);
-    $('status').textContent='포켓몬 기록 초기화에 실패했어요. 인터넷과 저장 권한을 확인한 뒤 다시 열어주세요.';
-    console.error('Pokemon collection reset failed:',err);
-    return;
-  }
+  // 자동 포켓몬 수집 초기화는 실행하지 않습니다. 기존 books/kids/evob 기록을 그대로 유지합니다.
   claude.use('assets').then(a=>{assets=a;if(!a)$('upLabel').style.display='none'});
   const ok=s=>{if(!s.metadata.fromCache){gotData=true;clearTimeout(loadTimer);$('status').textContent=''}};
   db.collection('events').onSnapshot(s=>{events=rows(s);renderEvents();ok(s)},fail);
