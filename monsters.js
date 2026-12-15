@@ -23,12 +23,12 @@ for(const m of LIST){
   else for(let s=0;s<m.st;s++) DEX.push({m:m.i,s});
 }
 function nameOf(i,stage){
-  const m=LIST[i];
+  const m=(window.MONSTERS&&window.MONSTERS.list[i])||LIST[i];
   if(!m) return "";
-  return m.st===1 ? m.names[0] : m.names[Math.max(0,Math.min(m.st-1,stage|0))];
+  return m.st===1 ? (m.names[0]||m.n) : m.names[Math.max(0,Math.min(m.st-1,stage|0))];
 }
 function draw(i,opt={}){
-  const m=LIST[i];
+  const m=(window.MONSTERS&&window.MONSTERS.list[i])||LIST[i];
   if(!m) return "";
   let stage=opt.stage==null?0:(opt.stage|0);
   if(m.st===1) stage=0;
@@ -54,15 +54,65 @@ function draw(i,opt={}){
     ${sparkle}
   </svg>`;
 }
-window.MONSTERS={
+const MON={
   list:LIST,
   count:LIST.length,
   dex:DEX,
   dexCount:DEX.length,
   nameOf,
-  maxStage:i=>LIST[i]?(LIST[i].st===1?1:LIST[i].st-1):0,
+  maxStage:i=>MON.list[i]?(MON.list[i].st===1?1:MON.list[i].st-1):0,
   draw,
   normal:LIST.filter(x=>x.g!=="r").map(x=>x.i),
-  rare:LIST.filter(x=>x.g==="r").map(x=>x.i)
+  rare:LIST.filter(x=>x.g==="r").map(x=>x.i),
+  catalogReady:false,
+  canonicalize:(i,stage=0)=>i
 };
+window.MONSTERS=MON;
+/* 전국 도감: PokeAPI의 현재 species 목록을 받아 각 종을 독립 수집 항목으로 등록.
+   기존 books 문서는 변경하지 않고, 예전 진화 계열 키를 새 개별 종 키로 읽어 호환한다. */
+MON.catalogReadyPromise=(async()=>{
+  try{
+    const [listRes,csvRes]=await Promise.all([
+      fetch('https://pokeapi.co/api/v2/pokemon-species?limit=2000'),
+      fetch('https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv').catch(()=>null)
+    ]);
+    if(!listRes.ok)throw new Error('PokeAPI species list unavailable');
+    const payload=await listRes.json();
+    const korean={};
+    if(csvRes&&csvRes.ok){
+      const csv=await csvRes.text();
+      for(const line of csv.split(/\r?\n/).slice(1)){
+        const m=line.match(/^(\d+),3,"((?:[^"]|"")*)"/);
+        if(m)korean[Number(m[1])]=m[2].replace(/""/g,'"');
+      }
+    }
+    const oldDex=DEX.slice(),legacyMap={};
+    const newDex=[],normal=[],rare=[];
+    const legendaryIds=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494]);
+    const special=new Set([494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,800,801,802,807,808,809,888,889,890,891,892,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
+    for(const item of payload.results||[]){
+      const id=Number(item.url.match(/\/(\d+)\/?$/)?.[1]);if(!id)continue;
+      const idx=MON.list.length;
+      const nm=korean[id]||item.name;
+      const isRare=legendaryIds.has(id)||special.has(id);
+      const entry={i:idx,pid:id,ids:[id],n:nm,n2:'',n3:'',names:[nm],st:1,e:'정보 조회',ec:'#8a91a3',g:isRare?'r':'n',d:'포켓몬 도감에서 생태와 특징을 확인해 보세요.',c:'#8a91a3',a:'#fff',b:'pokemon'};
+      MON.list.push(entry);newDex.push({m:idx,s:0});
+      (isRare?rare:normal).push(idx);
+    }
+    // 이전 100개 계열의 단계별 기록을 새 개별 포켓몬 인덱스로 연결한다.
+    for(const m of LIST){for(let st=0;st<m.ids.length;st++){
+      const id=m.ids[st],target=MON.list.findIndex((x,i)=>i>=LIST.length&&x.pid===id);
+      if(target>=0)legacyMap[m.i+'_'+st]=target;
+    }}
+    MON.canonicalize=(i,stage=0)=>legacyMap[i+'_'+stage]??i;
+    MON.dex.splice(0,MON.dex.length,...newDex);
+    MON.dexCount=newDex.length;MON.count=MON.list.length;
+    MON.normal=normal;MON.rare=rare;MON.catalogReady=true;
+    document.dispatchEvent(new CustomEvent('pokemon-catalog-ready',{detail:{count:newDex.length}}));
+    return newDex.length;
+  }catch(err){
+    console.warn('National Pokédex could not load; using bundled starter catalog.',err);
+    MON.catalogReady=false;return 0;
+  }
+})();
 })();
