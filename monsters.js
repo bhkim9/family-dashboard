@@ -84,4 +84,3 @@ window.MONSTERS=MON;
 MON.catalogReady=false;
 MON.catalogReadyPromise=Promise.resolve(MON.dexCount);
 })();
-})();
