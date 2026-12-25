@@ -39,6 +39,10 @@ function draw(i,opt={}){
   const src=shiny
     ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pid}.png`
     : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png`;
+  // 일부 포켓몬의 공식 일러스트가 누락되거나 로딩되지 않을 때 기본 스프라이트를 뒤에서 표시
+  const fallbackSrc=shiny
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${pid}.png`
+    : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pid}.png`;
   const label=nameOf(i,stage).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const bg=m.ec;
   let sparkle="";
@@ -51,6 +55,7 @@ function draw(i,opt={}){
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="${label}">
     <defs><radialGradient id="pkbg${i}"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${bg}" stop-opacity=".22"/></radialGradient></defs>
     <circle cx="50" cy="50" r="47" fill="url(#pkbg${i})" stroke="${bg}" stroke-width="2.5"/>
+    <image href="${fallbackSrc}" xlink:href="${fallbackSrc}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>
     <image href="${src}" xlink:href="${src}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>
     ${sparkle}
   </svg>`;
