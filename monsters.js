@@ -55,8 +55,8 @@ function draw(i,opt={}){
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="${label}">
     <defs><radialGradient id="pkbg${i}"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${bg}" stop-opacity=".22"/></radialGradient></defs>
     <circle cx="50" cy="50" r="47" fill="url(#pkbg${i})" stroke="${bg}" stroke-width="2.5"/>
-    <image href="${fallbackSrc}" xlink:href="${fallbackSrc}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>
-    <image href="${src}" xlink:href="${src}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>
+    <image href="${src}" xlink:href="${src}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"
+      onerror="this.onerror=null;this.setAttribute('href','${fallbackSrc}');this.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','${fallbackSrc}')"/>
     ${sparkle}
   </svg>`;
 }
