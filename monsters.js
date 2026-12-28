@@ -39,21 +39,19 @@ function draw(i,opt={}){
   const src=shiny
     ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pid}.png`
     : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png`;
+  const fallback=shiny
+    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${pid}.png`
+    : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pid}.png`;
+  const finalFallback=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pid}.png`;
   const label=nameOf(i,stage).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const bg=m.ec;
-  let sparkle="";
-  if(shiny){
-    sparkle=`<g fill="#fff7a8" stroke="#d69b00" stroke-width=".8">
-      <path d="M17 18l2.5 6.5L26 27l-6.5 2.5L17 36l-2.5-6.5L8 27l6.5-2.5z"/>
-      <path d="M82 63l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8z"/>
-    </g>`;
-  }
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="${label}">
-    <defs><radialGradient id="pkbg${i}"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${bg}" stop-opacity=".22"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="47" fill="url(#pkbg${i})" stroke="${bg}" stroke-width="2.5"/>
-    <image href="${src}" xlink:href="${src}" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>
-    ${sparkle}
-  </svg>`;
+  const spark=shiny?`<span class="pk-spark" aria-hidden="true">✦</span>`:"";
+  const error=shiny
+    ? `if(this.dataset.fallback==='0'){this.dataset.fallback='1';this.src='${fallback}'}else if(this.dataset.fallback==='1'){this.dataset.fallback='2';this.src='${finalFallback}'}else{this.onerror=null;this.style.visibility='hidden'}`
+    : `if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${fallback}'}else{this.onerror=null;this.style.visibility='hidden'}`;
+  return `<span class="pk-art" style="--pk-edge:${m.ec}" role="img" aria-label="${label}">
+    <img src="${src}" alt="${label}" decoding="async" referrerpolicy="no-referrer" onerror="${error}"/>
+    ${spark}
+  </span>`;
 }
 function silhouette(i,stage=0){
   const item=MON.list[i];
@@ -61,7 +59,9 @@ function silhouette(i,stage=0){
   const safeStage=item.st===1?0:Math.max(0,Math.min(item.st-1,stage|0));
   const pid=item.ids[safeStage]||item.pid;
   const label=(item.names[safeStage]||item.n||'미수집 포켓몬').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  return `<img class="pokemon-silhouette" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png" alt="${label} 실루엣" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+  const src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png`;
+  const fallback=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pid}.png`;
+  return `<img class="pokemon-silhouette" src="${src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${label} 실루엣" decoding="async" referrerpolicy="no-referrer">`;
 }
 const MON={
   list:LIST,
